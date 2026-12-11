@@ -5,153 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Rollouts">
-<meta name="theme-color" content="#1f2937">
+<meta name="theme-color" content="#0A0A0A">
 <title>Rollout Tracker</title>
 <style>
 :root{
-  --bg:#f4f5f7;--panel:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--line2:#d1d5db;
-  --accent:#1d4ed8;--accent-bg:#e8efff;--warn:#92400e;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;
-  --ok:#166534;--ok-bg:#dcfce7;--col:#eceef2;--radius:10px;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --black:#0A0A0A;--black-mid:#1A1A1A;--black-soft:#242424;
+  --gray-1:#2E2E2E;--gray-2:#3D3D3D;--gray-3:#888888;--gray-4:#BBBBBB;--gray-5:#EEEEEE;--white:#FFFFFF;
+  --gold:#E8C84A;--gold-dark:#C8A820;--gold-dim:#3D3100;--gold-light:#FDF3C0;
+  --green-t:#5dba7d;--green-bg:#1a3d25;--red-t:#d47070;--red-bg:#3d1a1a;--blue-t:#7ab8ff;--blue-bg:#16283d;
+  --font:'Segoe UI',Arial,sans-serif;--radius:8px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-size:15px;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--black-mid);color:var(--white);font-family:var(--font);font-size:15px;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:38px}
-button:hover{background:#f9fafb}
-button.primary{background:var(--text);color:#fff;border-color:var(--text)}
-button.primary:hover{background:#374151}
+button{cursor:pointer;border:1px solid var(--gray-2);background:var(--gray-1);color:var(--white);border-radius:6px;padding:8px 14px;min-height:38px;font-weight:600;font-size:14px}
+button:hover{border-color:var(--gray-3)}
+button.gold,a.gold{background:var(--gold);color:var(--black);border-color:var(--gold)}
+button.gold:hover,a.gold:hover{background:var(--gold-dark);border-color:var(--gold-dark)}
 button.ghost{border-color:transparent;background:transparent}
-input,select,textarea{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-height:40px;font-size:16px}
+input,select,textarea{border:1px solid var(--gray-2);border-radius:6px;padding:8px 10px;background:var(--black);color:var(--white);width:100%;min-height:42px;font-size:16px;color-scheme:dark}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 textarea{min-height:80px;resize:vertical}
-label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+::placeholder{color:#666}
+label{display:block;font-size:12px;color:var(--gray-3);margin:0 0 4px;font-weight:600;letter-spacing:.02em}
 
-header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
-.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{font-weight:600;font-size:17px;margin-right:6px}
-.tabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tab{border:none;background:transparent;padding:8px 12px;border-radius:8px;color:var(--muted);white-space:nowrap}
-.tab.on{background:var(--col);color:var(--text);font-weight:500}
-.tab .n{font-size:12px;color:var(--muted);margin-left:4px}
+header{position:sticky;top:0;z-index:20;background:var(--black);border-bottom:1px solid var(--gray-1);padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;color:var(--gold);letter-spacing:.02em}
+.tabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tab{border:1px solid transparent;background:transparent;color:var(--gray-4);padding:7px 12px;font-weight:600;font-size:13px;white-space:nowrap;min-height:36px}
+.tab.on{background:var(--black-soft);border-color:var(--gray-2);color:var(--gold)}
+.tab .n{font-weight:400;color:var(--gray-3);margin-left:5px}
 .spacer{flex:1}
-.status{font-size:12px;color:var(--muted)}
+.status{font-size:12px;color:var(--gray-3)}
 .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
-.tools input[type=search]{max-width:220px}
-.tools select{max-width:150px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;background:#fff;min-height:36px}
-.chip.on{background:var(--warn-bg);border-color:#f2d58a;color:var(--warn)}
-.agenda{font-size:13px;color:var(--muted);cursor:pointer}
-.agenda b{color:var(--danger);font-weight:600}
+.tools input[type=search]{max-width:240px}
+.tools select{max-width:170px}
+
+.glance{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.gl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1px solid var(--gray-2);background:var(--black-soft);border-radius:999px;padding:6px 12px;min-height:34px;color:var(--gray-4)}
+.gl b{color:var(--white)}
+.gl.flag{cursor:pointer}
+.gl.flag.wait b{color:var(--gold)} .gl.flag.over b{color:var(--red-t)} .gl.flag.nonext b{color:var(--gray-4)}
+.gl.flag.on{border-color:var(--gold);background:var(--gold-dim);color:var(--gold-light)}
+.gl.sep{border:none;background:none;padding:0 2px;color:var(--gray-2)}
 
 main{padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-.banner{background:var(--accent-bg);color:#1e3a8a;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;align-items:start}
-.col{background:var(--col);border-radius:var(--radius);padding:10px;min-height:120px}
-.col.over{outline:2px dashed var(--accent);outline-offset:-2px}
-.colh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#374151;padding:2px 4px 10px;cursor:default;user-select:none}
-.colh .cnt{font-weight:400;color:var(--muted)}
-.colh .chev{display:none}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 11px;margin-bottom:8px;cursor:pointer;touch-action:manipulation}
-.card:hover{border-color:var(--line2)}
+.banner{background:var(--gold-dim);color:var(--gold-light);border:1px solid #5a4a00;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;align-items:start;padding-bottom:6px}
+.col{background:var(--black);border:1px solid var(--gray-1);border-radius:var(--radius);padding:8px;min-height:120px}
+.col.over{outline:2px dashed var(--gold);outline-offset:-2px}
+.colh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;padding:4px 4px 10px;user-select:none}
+.colh .cnt{color:var(--gray-3);font-weight:600;margin-left:4px}
+.colh .chev{display:none;color:var(--gray-3)}
+.card{background:var(--black-soft);border:1px solid var(--gray-1);border-left:3px solid var(--gray-2);border-radius:6px;padding:10px 11px;margin-bottom:8px;cursor:pointer;touch-action:manipulation}
+.card:hover{border-color:var(--gray-2);border-left-color:var(--gray-3)}
+.card.s-wait{border-left-color:var(--gold)}
+.card.s-over{border-left-color:var(--red-t)}
+.card.s-live{border-left-color:var(--green-t)}
 .card[draggable=true]{cursor:grab}
 .card.dragging{opacity:.4}
-.card .nm{font-weight:600;font-size:14px;line-height:1.3}
-.card .rp{font-size:12px;color:var(--muted);margin-top:2px}
-.card .nx{font-size:12px;margin-top:6px;color:#374151}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.tag{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--col);color:#374151}
-.tag.wait{background:var(--warn-bg);color:var(--warn)}
-.tag.date{background:var(--accent-bg);color:var(--accent)}
-.tag.over{background:var(--danger-bg);color:var(--danger)}
-.tag.stale{background:#f3f4f6;color:var(--muted)}
-.prog{height:4px;background:var(--col);border-radius:4px;margin-top:8px;overflow:hidden}
-.prog i{display:block;height:100%;background:#16a34a}
-.empty{font-size:12px;color:var(--muted);padding:6px 4px}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .nm{font-weight:700;font-size:14px;line-height:1.3}
+.rep{font-size:11px;font-weight:600;color:var(--gray-4);background:var(--gray-1);border-radius:4px;padding:2px 6px;white-space:nowrap;flex:none}
+.meta{display:grid;grid-template-columns:62px 1fr;gap:3px 6px;margin-top:8px;font-size:12.5px;line-height:1.35}
+.meta .k{color:var(--gray-3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding-top:1px}
+.meta .v{color:var(--gray-5);min-width:0}
+.meta .v.none{color:#5a5a5a}
+.meta .v.wait{color:var(--gold)}
+.dt{display:inline-block;font-size:11.5px;font-weight:600;padding:0 6px;border-radius:4px;background:var(--blue-bg);color:var(--blue-t);margin-left:4px}
+.dt.over{background:var(--red-bg);color:var(--red-t)}
+.dt.today{background:var(--gold-dim);color:var(--gold)}
+.last{margin-top:8px;padding-top:7px;border-top:1px solid var(--gray-1);font-size:12px;color:var(--gray-4);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.last .ago{color:var(--gray-3);font-weight:600}
+.foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--gray-3)}
+.prog{flex:1;height:4px;background:var(--gray-1);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green-t)}
+.stale{color:var(--red-t);font-weight:600}
+.card.compact .meta,.card.compact .last,.card.compact .foot{display:none}
+.empty{font-size:12px;color:var(--gray-3);padding:6px 4px}
 
-.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-.li{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.list{background:var(--black-soft);border:1px solid var(--gray-1);border-radius:var(--radius);overflow:hidden}
+.li{display:grid;grid-template-columns:120px 1fr auto;gap:12px;padding:12px 14px;border-bottom:1px solid var(--gray-1);align-items:center;cursor:pointer}
 .li:last-child{border-bottom:none}
-.li .d{font-size:13px;font-weight:600}
-.li .d.over{color:var(--danger)}
-.li .s{font-size:12px;color:var(--muted)}
-.sech{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}
+.li:hover{background:#2a2a2a}
+.li .d{font-size:13px;font-weight:700}
+.li .d.over{color:var(--red-t)}
+.li .s{font-size:12px;color:var(--gray-3)}
+.sech{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin:18px 2px 8px}
+.calbtns{display:flex;gap:6px;flex-wrap:wrap}
+.calbtns a,.calbtns button{font-size:13px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--gray-2);border-radius:6px;padding:8px 12px;min-height:38px;color:var(--white);background:var(--gray-1);font-weight:600;font-size:13px}
 
 .fab{display:none}
-
-/* drawer */
-.scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:40;display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
 .scrim.on{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);z-index:50;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--black-mid);border-left:1px solid var(--gray-2);z-index:50;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column}
 .drawer.on{transform:none}
-.dh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top))}
-.dh .t{font-weight:600;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--gray-1);background:var(--black);padding-top:max(12px,env(safe-area-inset-top))}
+.dh .t{font-weight:700;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db{padding:14px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .f{margin-bottom:12px}
 .stages{display:flex;flex-wrap:wrap;gap:6px}
-.stages button{font-size:13px;padding:6px 10px;min-height:36px}
-.stages button.on{background:var(--text);color:#fff;border-color:var(--text)}
-.checks label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text);padding:8px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
-.checks input{width:20px;height:20px;min-height:0;flex:none}
-.cal{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.cal a,.cal button{font-size:13px}
-a.btn{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;min-height:38px;color:var(--accent);background:#fff}
-.notes .n{border-left:3px solid var(--line2);padding:4px 0 4px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap}
-.notes .n.auto{color:var(--muted);font-size:13px}
-.notes .n .when{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
-.hr{height:1px;background:var(--line);margin:16px 0}
-.secl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.stages button{font-size:13px;padding:6px 10px;min-height:38px}
+.stages button.on{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.checks label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:400;color:var(--white);padding:9px 0;border-bottom:1px solid var(--gray-1);margin:0;cursor:pointer;letter-spacing:0}
+.checks input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--gold)}
+.notes .n{border-left:3px solid var(--gray-2);padding:4px 0 4px 10px;margin:10px 0;font-size:14px;white-space:pre-wrap}
+.notes .n.auto{color:var(--gray-3);font-size:13px;border-left-color:var(--gray-1)}
+.notes .n .when{display:block;font-size:11.5px;color:var(--gold);font-weight:600;margin-bottom:2px}
+.notes .n.auto .when{color:var(--gray-3)}
+.noterow{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
+.noterow .f{margin:0;flex:1}
+.hr{height:1px;background:var(--gray-1);margin:16px 0}
+.secl{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
 
-.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(17,24,39,.35);padding:16px}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);padding:16px}
 .modal.on{display:flex}
-.mbox{background:#fff;border-radius:12px;width:min(640px,100%);max-height:90vh;display:flex;flex-direction:column}
-.mbox .dh{padding-top:12px}
-.mbox textarea{min-height:50vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:70;display:none}
+.mbox{background:var(--black-soft);border:1px solid var(--gray-2);border-radius:10px;width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.mbox.sm{width:min(400px,100%)}
+.paper{background:#fff;color:#111;border-radius:6px;padding:18px 20px;overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:var(--black);font-weight:600;padding:10px 16px;border-radius:6px;font-size:14px;z-index:70;display:none}
 
 @media (max-width:760px){
   header{position:static;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
-  .brand{font-size:16px}
   .tabs{width:100%;order:3}
   .hide-m{display:none}
-  .tools input[type=search]{max-width:none;flex:1 1 100%}
-  .tools select{flex:1 1 110px;max-width:none;min-width:110px}
   .tools{gap:6px}
+  .tools input[type=search]{max-width:none;flex:1 1 100%}
+  .tools select{flex:1 1 120px;max-width:none}
   main{padding:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .glance{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:0 12px}
+  .gl{flex:none}
   .board{display:block}
   .col{margin-bottom:10px;min-height:0}
   .colh{cursor:pointer;padding:6px 4px;min-height:36px}
   .colh .chev{display:inline}
   .col.collapsed .cards{display:none}
   .card{padding:12px}
-  .li{grid-template-columns:84px 1fr;}
+  .li{grid-template-columns:90px 1fr}
   .li .act{grid-column:1/-1}
-  .fab{display:flex;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;border-radius:50%;background:var(--text);color:#fff;border:none;font-size:28px;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  .drawer{width:100%}
+  .fab{display:flex;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--black);border:none;font-size:30px;font-weight:400;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5)}
   .grid2{grid-template-columns:1fr}
-  .mbox{max-height:100%;height:100%;border-radius:0}
+  .mbox{max-height:100%;height:100%;border-radius:0;width:100%}
+  .mbox.sm{height:auto;border-radius:10px}
   .modal{padding:0}
+  .modal.dlg{padding:16px}
+  .paper{padding:14px 12px}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <span class="brand">Rollout Tracker</span>
+    <span class="brand">ROLLOUT TRACKER</span>
     <nav class="tabs" id="tabs"></nav>
     <span class="spacer"></span>
     <span class="status" id="status"></span>
-    <button id="authBtn" class="hide-m" style="display:none">Sign in</button>
   </div>
   <div class="tools">
     <input type="search" id="q" placeholder="Search stores, notes">
-    <select id="rep"><option value="">All reps</option></select>
-    <button class="chip" id="waitBtn">Waiting on</button>
-    <span class="agenda" id="agenda"></span>
+    <select id="rep"></select>
     <span class="spacer hide-m"></span>
     <button id="weeklyBtn">Weekly update</button>
-    <button class="primary hide-m" id="addBtn">+ Add store</button>
+    <button class="gold hide-m" id="addBtn">+ Add store</button>
   </div>
 </header>
 
@@ -160,14 +180,26 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;border:1px sol
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Store details">
-  <div class="dh"><button class="ghost" id="closeBtn" aria-label="Close">&larr; Back</button><span class="t" id="dTitle"></span></div>
+  <div class="dh"><button class="ghost" id="closeBtn">&larr; Back</button><span class="t" id="dTitle"></span></div>
   <div class="db" id="dBody"></div>
 </aside>
 
 <div class="modal" id="weekly">
   <div class="mbox">
-    <div class="dh"><span class="t">Weekly update</span><button id="copyBtn" class="primary">Copy</button><button class="ghost" id="wClose">Close</button></div>
-    <div class="db"><textarea id="wText"></textarea></div>
+    <div class="dh"><span class="t">Weekly update</span><button class="gold" id="copyBtn">Copy for email</button><button id="copyTxtBtn" class="hide-m">Copy as text</button><button class="ghost" id="wClose">Close</button></div>
+    <div class="db"><div class="paper" id="wPreview"></div></div>
+  </div>
+</div>
+
+<div class="modal dlg" id="dateDlg">
+  <div class="mbox sm">
+    <div class="dh"><span class="t" id="dlgTitle">Demo date</span></div>
+    <div class="db">
+      <div class="f"><label>Date</label><input type="date" id="dlgDate"></div>
+      <div class="f"><label>Time (optional)</label><input type="time" id="dlgTime"></div>
+      <div id="dlgErr" style="color:var(--red-t);font-size:13px;margin-bottom:8px;display:none">Pick a date first.</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button id="dlgCancel">Cancel</button><button class="gold" id="dlgOk">Save</button></div>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -176,30 +208,24 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;border:1px sol
 <script>
 /* ===================== CONFIG ===================== */
 const CONFIG = {
-  // Same OAuth client as the CRM (works because both live on tskeldon19.github.io)
   CLIENT_ID: '237629763930-6q7ue607d2u1ka1ortgmlg9on0jhikss.apps.googleusercontent.com',
-  // Paste the ID from your new Google Sheet's URL. Leave blank to run in demo mode.
-  SHEET_ID: '1DnlHzUniY_3sMKI3NFeaF33g7AUF73ORzeOJM9TOpfs',
-  // Work / Microsoft 365 account. Use 'https://outlook.live.com' for a personal Outlook.com account.
-  OUTLOOK_HOST: 'https://outlook.office.com',
+  SHEET_ID: '1DnlHzUniY_3sMKI3NFeaF33g7AUF73ORzeOJM9TOpfs',   // blank = demo mode
   DEFAULT_TIME: '09:00',
   EVENT_MINUTES: 30,
   STALE_DAYS: 14
 };
+const REPS = ['Tyler/Scott','Dietrich','Jay/Rob','Brian/Jorge','Zac','Cody','Eric','Nate','John/Daren','Jeremy'];
+const REP_MAP = { 'Jay':'Jay/Rob', 'D':'Dietrich' };   // old names -> new
 
 const TRACKS = {
-  menu:    { label:'Menu rollout', stages:['Demo scheduled','Demoed, on hold','Committed','Lighting up','Live'] },
+  menu:    { label:'Menu rollout', stages:['Scheduling demo','Demo scheduled','Demoed, on hold','Committed','Lighting up','Live'] },
   uplift:  { label:'Uplifts',      stages:['Look-in','Decision pending','Moving forward','Complete'] },
   hyperbi: { label:'Hyper BI',     stages:['Interested','Waiting on go-ahead','Training scheduled','Live'] }
 };
+// moving into these stages asks for a date and sets the next step
+const ASK_DATE = { 'menu:Demo scheduled':'Demo', 'hyperbi:Training scheduled':'Training' };
+const DONE_STAGES = ['Live','Complete'];
 const CHECKLIST = ['Forms signed','Data pull','RSS','Integration submitted','Integration live','Launched'];
-const WEEKLY_HEADINGS = {
-  'Lighting up':'Currently lighting up:',
-  'Committed':'Committed to moving forward:',
-  'Demoed, on hold':'Seen a demo, not moving forward yet:',
-  'Demo scheduled':'Demoing soon:',
-  'Live':'Live:'
-};
 const COLS = ['id','track','stage','store','rep','next_step','next_date','next_time','waiting_on','target','checklist','stage_since','updated','archived'];
 const NOTE_COLS = ['id','store_id','date','note'];
 
@@ -214,11 +240,15 @@ const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(
 const parseD = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
 const daysFrom = s => s ? Math.round((parseD(s) - parseD(today())) / 864e5) : null;
 const shortD = s => { if(!s) return ''; const d=parseD(s); return `${d.getMonth()+1}/${d.getDate()}`; };
-const niceD = s => { if(!s) return ''; return parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); };
+const dayD = s => s ? parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'}) : '';
+const niceD = s => s ? parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}) : '';
 const isMobile = () => matchMedia('(max-width:760px)').matches;
+const isPhoneOS = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2200); }
 function setStatus(s){ $('#status').textContent = s; }
 const isOn = v => v === true || v === 'TRUE' || v === 'true';
+function fmtTime(t){ if(!t) return ''; const [h,m]=t.split(':').map(Number); return `${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`; }
+function ago(s){ const d=-daysFrom(s); return d<=0?'today':d===1?'yesterday':`${d}d ago`; }
 
 /* ===================== STARTER DATA ===================== */
 function starterData(){
@@ -230,17 +260,17 @@ function starterData(){
     S('menu','Lighting up','Bouchard Nissan/Kia','',{next:'Launch',date:'2027-01-04',target:'Week of 1/4',note:'Penciled in for the week of 1/4'}),
     S('menu','Lighting up','Pride','',{next:'Hear back from store on integration',wait:'Store',done:['Forms signed','Data pull','Integration submitted'],note:'Integration in process - have not heard back from the store yet'}),
     S('menu','Lighting up','Grieco Toyota','',{next:'Launch',target:'Next week',done:['Forms signed','Data pull','RSS','Integration submitted','Integration live'],note:'Integration live, launching next week'}),
-    S('menu','Lighting up','Grieco Hyundai','',{next:'Neil to process integration',wait:'Neil',done:['Forms signed','Data pull','Integration submitted'],note:'Data pull complete this week. Submitted for integration Friday 12/4 - waiting on Neil to process on his end'}),
+    S('menu','Lighting up','Grieco Hyundai','',{next:'Neil to process integration',wait:'Neil',done:['Forms signed','Data pull','Integration submitted'],note:'Data pull complete. Submitted for integration Friday 12/4 - waiting on Neil to process on his end'}),
     S('menu','Lighting up','Burlington Subaru + Burlington Hyundai','Nate',{next:'Data pull',date:'2026-12-16',done:['Forms signed'],note:'Forms signed, data pull scheduled 12/16'}),
     S('menu','Lighting up','McGee Toyota','Nate',{target:'Mid-late January',done:['Forms signed','Data pull','RSS'],note:'Data pull + RSS complete. Targeting mid-late January launch'}),
-    S('menu','Committed','Elmwood Dodge','Jay',{next:'Get dates on the calendar',wait:'T (back from vacation)',target:'Early February',note:'Confirmed they want to move forward. Waiting for T to be back from vacation to get dates on the calendar. Realistically early February to go live'}),
+    S('menu','Committed','Elmwood Dodge','Jay/Rob',{next:'Get dates on the calendar',wait:'T (back from vacation)',target:'Early February',note:'Confirmed they want to move forward. Waiting for T to be back from vacation to get dates on the calendar'}),
     S('menu','Committed','Herb Connolly','',{next:'Data pull',date:'2026-12-22',target:'Mid-January',note:'Data pull scheduled Dec 22'}),
-    S('menu','Demoed, on hold','Parkway Honda','D'),
+    S('menu','Demoed, on hold','Parkway Honda','Dietrich'),
     S('menu','Demoed, on hold','Irwin Chevy','Eric'),
     S('menu','Demoed, on hold','Best Chrysler','Zac'),
     S('menu','Demoed, on hold','Kelly Nissan','Zac'),
-    S('menu','Demo scheduled','St J Subaru','Nate'),
-    S('menu','Demo scheduled','Country Hyundai Nissan VW','Cody',{note:'Interested in Hyper BI mostly'}),
+    S('menu','Scheduling demo','St J Subaru','Nate'),
+    S('menu','Scheduling demo','Country Hyundai Nissan VW','Cody',{note:'Interested in Hyper BI mostly'}),
     S('uplift','Decision pending','Quirk Chevy','',{note:'Came back in at 226.50'}),
     S('uplift','Decision pending','Harr','',{wait:'Marty',next:'Marty to decide on moving forward',note:'Look-in results were great. Waiting on Marty to find out if he wants to move forward'}),
     S('hyperbi','Training scheduled','Best CDJR Plymouth','',{next:'Live training',target:'Next week',note:'Live training next week'}),
@@ -253,7 +283,7 @@ function starterData(){
 
 /* ===================== BACKENDS ===================== */
 const DemoBackend = {
-  key:'rollout_tracker_demo_v1',
+  key:'rollout_tracker_demo_v2',
   async load(){
     let d=null; try{ d = JSON.parse(localStorage.getItem(this.key)); }catch(e){}
     if(!d){ d = starterData(); this._persist(d); }
@@ -345,50 +375,61 @@ const SheetsBackend = {
 const DEMO = !CONFIG.SHEET_ID || new URLSearchParams(location.search).has('demo');
 const backend = DEMO ? DemoBackend : SheetsBackend;
 
-/* write queue so saves never overlap */
 let queue = Promise.resolve(), pendingWrites = 0;
 function enqueue(fn){
   pendingWrites++; setStatus('Saving…');
   queue = queue.then(fn).then(()=>{ pendingWrites--; if(!pendingWrites) setStatus(DEMO?'Demo mode':'Saved'); })
-    .catch(e=>{ pendingWrites--; console.error(e); setStatus('Save failed'); toast('Save failed. Check connection and refresh.'); });
+    .catch(e=>{ pendingWrites--; console.error(e); setStatus('Save failed'); toast('Save failed. Refresh and sign in again.'); });
   return queue;
 }
 
 /* ===================== STATE ===================== */
-const state = { stores:[], notes:[], track:'menu', view:'board', q:'', rep:'', waitOnly:false, openId:null, collapsed:{}, lastLoad:0 };
-try{ Object.assign(state, {collapsed: JSON.parse(localStorage.getItem('rt_collapsed')||'{}')}); }catch(e){}
-try{ const v = localStorage.getItem('rt_tab'); if(v) { const [t,vw]=v.split(':'); state.track=t; state.view=vw; } }catch(e){}
+const state = { stores:[], notes:[], track:'menu', view:'board', q:'', rep:'', flag:'', openId:null, collapsed:{}, lastLoad:0 };
+try{ state.collapsed = JSON.parse(localStorage.getItem('rt_collapsed')||'{}'); }catch(e){}
+try{ const v = localStorage.getItem('rt_tab'); if(v){ const [t,vw]=v.split(':'); if(TRACKS[t]) state.track=t; if(vw) state.view=vw; } }catch(e){}
+
+// one-time cleanups for data saved by the first version
+function migrate(){
+  state.stores.forEach(s=>{
+    let changed = false;
+    if(REP_MAP[s.rep]){ s.rep = REP_MAP[s.rep]; changed = true; }
+    if(s.track==='menu' && s.stage==='Demo scheduled' && !s.next_date && (s.updated||'') < '2026-12-11 16:00'){ s.stage='Scheduling demo'; changed = true; }
+    if(changed) saveStore(s);
+  });
+}
 
 async function load(){
   setStatus('Loading…');
   try{
     const d = await backend.load();
     state.stores = d.stores; state.notes = d.notes; state.lastLoad = Date.now();
+    migrate();
     setStatus(DEMO ? 'Demo mode' : 'Synced');
-    $('#authBtn').style.display = 'none';
     render();
-  }catch(e){
-    console.error(e);
-    setStatus('Not signed in');
-    showSignIn(e);
-  }
+  }catch(e){ console.error(e); setStatus('Not signed in'); showSignIn(e); }
 }
 function showSignIn(e){
-  $('#main').innerHTML = `<div class="banner"><div style="flex:1">Sign in with Google to load your tracker sheet.${e && !/sign-in|popup|access_denied/i.test(e.message||'') ? `<br><small>${esc(e.message||'')}</small>`:''}</div><button class="primary" id="signIn2">Sign in</button></div>`;
+  $('#main').innerHTML = `<div class="banner"><div style="flex:1">Sign in with Google to load your tracker sheet.${e && !/sign-in|popup|access_denied/i.test(e.message||'') ? `<br><small>${esc(e.message||'')}</small>`:''}</div><button class="gold" id="signIn2">Sign in</button></div>`;
   $('#signIn2').onclick = signIn;
-  $('#authBtn').style.display = '';
 }
 async function signIn(){ try{ await getToken(true); await load(); }catch(e){ toast('Sign-in cancelled'); } }
 
 /* ===================== DERIVED ===================== */
-const notesFor = id => state.notes.filter(n=>n.store_id===id).reverse().sort((a,b)=> (b.date||'').localeCompare(a.date||'') );
-function visible(track){
+const notesFor = id => state.notes.filter(n=>n.store_id===id).reverse().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+const lastNote = id => notesFor(id).find(n=>!n.note.startsWith('→'));
+const doneList = s => (s.checklist||'').split('|').filter(Boolean);
+const isDone = s => DONE_STAGES.includes(s.stage);
+const isOver = s => s.next_date && daysFrom(s.next_date) < 0;
+const noNext = s => !isDone(s) && !s.next_step && !s.next_date;
+const FLAGS = { wait:s=>!!s.waiting_on && !isDone(s), over:isOver, nonext:noNext };
+
+function visible(track, ignoreFlag){
   const q = state.q.toLowerCase();
   return state.stores.filter(s=>{
     if(isOn(s.archived)) return false;
     if(track && s.track!==track) return false;
     if(state.rep && s.rep!==state.rep) return false;
-    if(state.waitOnly && !s.waiting_on) return false;
+    if(!ignoreFlag && state.flag && !FLAGS[state.flag](s)) return false;
     if(q){
       const hay = [s.store,s.rep,s.next_step,s.waiting_on,s.target, ...notesFor(s.id).map(n=>n.note)].join(' ').toLowerCase();
       if(!hay.includes(q)) return false;
@@ -396,72 +437,81 @@ function visible(track){
     return true;
   });
 }
-const doneList = s => (s.checklist||'').split('|').filter(Boolean);
 
 /* ===================== RENDER ===================== */
 function render(){
-  renderTabs(); renderReps(); renderAgenda();
-  $('#waitBtn').classList.toggle('on', state.waitOnly);
+  renderTabs(); renderReps();
   if(state.view==='followups') renderFollowups(); else renderBoard();
   if(state.openId) renderDrawer();
 }
 function renderTabs(){
   const live = state.stores.filter(s=>!isOn(s.archived));
-  const items = Object.entries(TRACKS).map(([k,t])=>({k, label:t.label, n: live.filter(s=>s.track===k && !['Live','Complete'].includes(s.stage)).length}));
-  const fu = live.filter(s=>s.next_date).length;
+  const items = Object.entries(TRACKS).map(([k,t])=>({k, label:t.label, n: live.filter(s=>s.track===k && !isDone(s)).length}));
+  const fu = live.filter(s=>s.next_date && daysFrom(s.next_date)<=7).length;
   $('#tabs').innerHTML = items.map(i=>`<button class="tab ${state.view==='board'&&state.track===i.k?'on':''}" data-t="${i.k}">${esc(i.label)}<span class="n">${i.n}</span></button>`).join('')
     + `<button class="tab ${state.view==='followups'?'on':''}" data-t="followups">Follow-ups<span class="n">${fu}</span></button>`;
   $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
-    if(b.dataset.t==='followups'){ state.view='followups'; } else { state.view='board'; state.track=b.dataset.t; }
+    if(b.dataset.t==='followups') state.view='followups'; else { state.view='board'; state.track=b.dataset.t; }
     try{ localStorage.setItem('rt_tab', `${state.track}:${state.view}`);}catch(e){}
     render();
   });
 }
-function renderReps(){
-  const reps = [...new Set(state.stores.map(s=>s.rep).filter(Boolean))].sort();
-  const sel = $('#rep'); const cur = state.rep;
-  sel.innerHTML = '<option value="">All reps</option>' + reps.map(r=>`<option ${r===cur?'selected':''}>${esc(r)}</option>`).join('');
+function repOptions(cur, blankLabel){
+  const list = [...REPS]; if(cur && !list.includes(cur)) list.push(cur);
+  return `<option value="">${blankLabel}</option>` + list.map(r=>`<option ${r===cur?'selected':''}>${esc(r)}</option>`).join('');
 }
-function renderAgenda(){
-  const live = state.stores.filter(s=>!isOn(s.archived) && s.next_date);
-  const over = live.filter(s=>daysFrom(s.next_date)<0).length;
-  const week = live.filter(s=>{const d=daysFrom(s.next_date); return d>=0 && d<=7;}).length;
-  $('#agenda').innerHTML = (over?`<b>${over} overdue</b> · `:'') + `${week} this week`;
+function renderReps(){ $('#rep').innerHTML = repOptions(state.rep, 'All reps'); }
+
+function glanceHTML(track){
+  const all = visible(track, true);
+  const t = TRACKS[track];
+  const counts = t.stages.map(st=>`<span class="gl"><b>${all.filter(s=>s.stage===st).length}</b> ${esc(st)}</span>`).join('');
+  const f = (k,label)=>{ const n = all.filter(FLAGS[k]).length; return `<span class="gl flag ${k} ${state.flag===k?'on':''}" data-flag="${k}"><b>${n}</b> ${label}</span>`; };
+  return `<div class="glance">${f('wait','Waiting on others')}${f('over','Overdue')}${f('nonext','No next step')}<span class="gl sep">|</span>${counts}</div>`;
 }
+function bindGlance(){
+  document.querySelectorAll('.gl.flag').forEach(g=>g.onclick=()=>{ state.flag = state.flag===g.dataset.flag ? '' : g.dataset.flag; render(); });
+}
+
 function cardHTML(s){
   const d = daysFrom(s.next_date);
   const inStage = s.stage_since ? -daysFrom(s.stage_since) : 0;
-  const tags = [];
-  if(s.waiting_on) tags.push(`<span class="tag wait">Waiting: ${esc(s.waiting_on)}</span>`);
-  if(s.next_date) tags.push(`<span class="tag ${d<0?'over':'date'}">${d<0?'Overdue ':''}${esc(shortD(s.next_date))}</span>`);
-  else if(s.target) tags.push(`<span class="tag">${esc(s.target)}</span>`);
-  if(inStage>=CONFIG.STALE_DAYS && !['Live','Complete'].includes(s.stage)) tags.push(`<span class="tag stale">${inStage}d in stage</span>`);
-  const done = doneList(s).length;
+  const compact = isDone(s);
+  const cls = isOver(s) ? 's-over' : (s.waiting_on && !compact) ? 's-wait' : compact ? 's-live' : '';
+  const dt = s.next_date ? `<span class="dt ${d<0?'over':d===0?'today':''}">${d<0?'Overdue ':d===0?'Today ':''}${esc(dayD(s.next_date))}${s.next_time?' '+esc(fmtTime(s.next_time)):''}</span>` : '';
+  const next = (s.next_step||s.next_date) ? `${esc(s.next_step||'Follow up')}${dt}` : 'Not set';
+  const last = lastNote(s.id);
   const showProg = s.track==='menu' && ['Committed','Lighting up'].includes(s.stage);
-  return `<div class="card" data-id="${esc(s.id)}" ${isMobile()?'':'draggable="true"'}>
-    <div class="nm">${esc(s.store)}</div>
-    ${s.rep?`<div class="rp">${esc(s.rep)}</div>`:''}
-    ${s.next_step?`<div class="nx">Next: ${esc(s.next_step)}</div>`:''}
-    ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}
-    ${showProg?`<div class="prog" title="${done}/${CHECKLIST.length} steps"><i style="width:${Math.round(done/CHECKLIST.length*100)}%"></i></div>`:''}
+  const done = doneList(s).length;
+  const stale = inStage>=CONFIG.STALE_DAYS && !compact;
+  return `<div class="card ${cls} ${compact?'compact':''}" data-id="${esc(s.id)}" ${isMobile()?'':'draggable="true"'}>
+    <div class="ch"><div class="nm">${esc(s.store)}</div>${s.rep?`<span class="rep">${esc(s.rep)}</span>`:''}</div>
+    <div class="meta">
+      <span class="k">Next</span><span class="v ${(s.next_step||s.next_date)?'':'none'}">${next}</span>
+      <span class="k">Waiting</span><span class="v ${s.waiting_on?'wait':'none'}">${s.waiting_on?esc(s.waiting_on):'—'}</span>
+      <span class="k">Launch</span><span class="v ${s.target?'':'none'}">${s.target?esc(s.target):'—'}</span>
+    </div>
+    ${last?`<div class="last"><span class="ago">${esc(ago(last.date).replace(/^./,c=>c.toUpperCase()))} ·</span> ${esc(last.note)}</div>`:''}
+    ${(showProg||stale||inStage>0)?`<div class="foot">${showProg?`<div class="prog"><i style="width:${Math.round(done/CHECKLIST.length*100)}%"></i></div><span>${done}/${CHECKLIST.length} setup</span>`:'<span class="spacer"></span>'}${!compact?`<span class="${stale?'stale':''}">${inStage}d in stage</span>`:''}</div>`:''}
   </div>`;
 }
 function renderBoard(){
   const t = TRACKS[state.track]; const items = visible(state.track);
-  const order = isMobile() ? [...t.stages].reverse() : t.stages; // phones: most active first
-  let html = DEMO ? `<div class="banner"><div style="flex:1">Demo mode: changes stay on this device. Add your Sheet ID in the config to sync.</div></div>` : '';
-  if(!DEMO && !state.stores.length) html += `<div class="banner"><div style="flex:1">Your sheet is empty. Load the stores from your current weekly list?</div><button class="primary" id="seedBtn">Load starter data</button></div>`;
+  const order = isMobile() ? [...t.stages].reverse() : t.stages;
+  let html = DEMO ? `<div class="banner">Demo mode: changes stay on this device.</div>` : '';
+  if(!DEMO && !state.stores.length) html += `<div class="banner"><div style="flex:1">Your sheet is empty. Load the stores from your current weekly list?</div><button class="gold" id="seedBtn">Load starter data</button></div>`;
+  html += glanceHTML(state.track);
   html += `<div class="board">` + order.map(st=>{
     const cards = items.filter(s=>s.stage===st).sort((a,b)=>(a.next_date||'9').localeCompare(b.next_date||'9') || a.store.localeCompare(b.store));
     const key = state.track+':'+st; const col = isMobile() && state.collapsed[key];
     return `<section class="col ${col?'collapsed':''}" data-stage="${esc(st)}">
-      <div class="colh" data-key="${esc(key)}"><span>${esc(st)} <span class="cnt">${cards.length}</span></span><span class="chev">${col?'▸':'▾'}</span></div>
+      <div class="colh" data-key="${esc(key)}"><span>${esc(st)}<span class="cnt">${cards.length}</span></span><span class="chev">${col?'▸':'▾'}</span></div>
       <div class="cards">${cards.map(cardHTML).join('') || '<div class="empty">Nothing here</div>'}</div>
     </section>`;
   }).join('') + `</div>`;
   $('#main').innerHTML = html;
   if($('#seedBtn')) $('#seedBtn').onclick = seed;
-  bindBoard();
+  bindGlance(); bindBoard();
 }
 function bindBoard(){
   document.querySelectorAll('.card').forEach(c=>{
@@ -481,44 +531,53 @@ function bindBoard(){
     renderBoard();
   });
 }
+function calButtons(s){
+  if(!s.next_date) return '';
+  const stop = 'onclick="event.stopPropagation()"';
+  if(isPhoneOS()) return `<div class="calbtns"><a class="btn gold" href="${esc(outlookAppLink(s))}" ${stop}>Outlook app</a><button data-ics="${esc(s.id)}">Calendar file</button></div>`;
+  return `<div class="calbtns"><button class="gold" data-ics="${esc(s.id)}">Add to Outlook</button></div>`;
+}
+function bindCal(root){ root.querySelectorAll('[data-ics]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); downloadICS(state.stores.find(x=>x.id===b.dataset.ics)); }); }
+
 function renderFollowups(){
-  const items = visible(null).filter(s=>s.next_date).sort((a,b)=>a.next_date.localeCompare(b.next_date)||(a.next_time||'').localeCompare(b.next_time||''));
+  const all = visible(null);
+  const items = all.filter(s=>s.next_date).sort((a,b)=>a.next_date.localeCompare(b.next_date)||(a.next_time||'').localeCompare(b.next_time||''));
   const groups = [['Overdue', s=>daysFrom(s.next_date)<0], ['Today', s=>daysFrom(s.next_date)===0], ['Next 7 days', s=>{const d=daysFrom(s.next_date);return d>0&&d<=7;}], ['Later', s=>daysFrom(s.next_date)>7]];
-  const noDate = visible(null).filter(s=>!s.next_date && s.waiting_on);
+  const noDate = all.filter(s=>!s.next_date && s.waiting_on && !isDone(s));
   let html = '';
   groups.forEach(([name,fn])=>{
     const g = items.filter(fn); if(!g.length) return;
     html += `<div class="sech">${name}</div><div class="list">` + g.map(s=>`<div class="li" data-id="${esc(s.id)}">
-      <div class="d ${daysFrom(s.next_date)<0?'over':''}">${esc(niceD(s.next_date))}${s.next_time?`<div class="s">${esc(fmtTime(s.next_time))}</div>`:''}</div>
-      <div><div>${esc(s.store)}</div><div class="s">${esc(s.next_step||'Follow up')} · ${esc(TRACKS[s.track]?.label||'')} / ${esc(s.stage)}${s.waiting_on?' · waiting on '+esc(s.waiting_on):''}</div></div>
-      <div class="act"><a class="btn" href="${esc(outlookLink(s))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Add to Outlook</a></div>
+      <div class="d ${isOver(s)?'over':''}">${esc(niceD(s.next_date))}${s.next_time?`<div class="s">${esc(fmtTime(s.next_time))}</div>`:''}</div>
+      <div><div>${esc(s.store)}${s.rep?` <span class="rep">${esc(s.rep)}</span>`:''}</div><div class="s">${esc(s.next_step||'Follow up')} · ${esc(s.stage)}${s.waiting_on?' · waiting on '+esc(s.waiting_on):''}</div></div>
+      <div class="act">${calButtons(s)}</div>
     </div>`).join('') + `</div>`;
   });
   if(noDate.length){
-    html += `<div class="sech">Waiting, no follow-up date set</div><div class="list">` + noDate.map(s=>`<div class="li" data-id="${esc(s.id)}">
-      <div class="d" style="color:var(--warn)">No date</div><div><div>${esc(s.store)}</div><div class="s">Waiting on ${esc(s.waiting_on)} · ${esc(s.stage)}</div></div><div></div></div>`).join('') + `</div>`;
+    html += `<div class="sech">Waiting, no follow-up date</div><div class="list">` + noDate.map(s=>`<div class="li" data-id="${esc(s.id)}">
+      <div class="d" style="color:var(--gold)">No date</div><div><div>${esc(s.store)}</div><div class="s">Waiting on ${esc(s.waiting_on)} · ${esc(s.stage)}</div></div><div></div></div>`).join('') + `</div>`;
   }
   $('#main').innerHTML = html || `<div class="banner">No follow-up dates set yet. Open a store and add a next date.</div>`;
   document.querySelectorAll('.li').forEach(r=>r.onclick=()=>openDrawer(r.dataset.id));
+  bindCal($('#main'));
 }
 
 /* ===================== DRAWER ===================== */
 function openDrawer(id){ state.openId=id; renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); document.body.style.overflow='hidden'; }
 function closeDrawer(){ state.openId=null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.style.overflow=''; render(); }
-function fmtTime(t){ if(!t) return ''; const [h,m]=t.split(':').map(Number); return `${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`; }
 
 function renderDrawer(){
   const s = state.stores.find(x=>x.id===state.openId); if(!s) return closeDrawer();
   const t = TRACKS[s.track]; const done = new Set(doneList(s));
   const inStage = s.stage_since ? -daysFrom(s.stage_since) : 0;
+  const keepNote = (renderDrawer._id===s.id && $('#noteIn')?.value) || ''; renderDrawer._id = s.id;
   $('#dTitle').textContent = s.store || 'New store';
   $('#dBody').innerHTML = `
     <div class="f"><label>Store</label><input data-k="store" value="${esc(s.store)}" placeholder="Store name"></div>
     <div class="grid2">
-      <div class="f"><label>Rep</label><input data-k="rep" value="${esc(s.rep)}" list="repList" placeholder="Rep name"></div>
+      <div class="f"><label>Rep</label><select data-k="rep">${repOptions(s.rep,'No rep')}</select></div>
       <div class="f"><label>Track</label><select data-k="track">${Object.entries(TRACKS).map(([k,v])=>`<option value="${k}" ${k===s.track?'selected':''}>${esc(v.label)}</option>`).join('')}</select></div>
     </div>
-    <datalist id="repList">${[...new Set(state.stores.map(x=>x.rep).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
     <div class="f"><label>Status${s.stage_since?` · ${inStage} day${inStage===1?'':'s'} in stage`:''}</label>
       <div class="stages">${t.stages.map(st=>`<button data-stage="${esc(st)}" class="${st===s.stage?'on':''}">${esc(st)}</button>`).join('')}</div></div>
     <div class="hr"></div>
@@ -528,25 +587,28 @@ function renderDrawer(){
       <div class="f"><label>Date</label><input type="date" data-k="next_date" value="${esc(s.next_date)}"></div>
       <div class="f"><label>Time (optional)</label><input type="time" data-k="next_time" value="${esc(s.next_time)}"></div>
     </div>
-    ${s.next_date ? `<div class="cal"><a class="btn" href="${esc(outlookLink(s))}" target="_blank" rel="noopener">Add to Outlook</a><button id="icsBtn">Download .ics</button></div>` : `<div class="empty" style="padding:0">Set a date to add it to Outlook.</div>`}
+    ${s.next_date ? calButtons(s) : `<div class="empty" style="padding:0">Set a date to add it to your calendar.</div>`}
     <div class="grid2" style="margin-top:12px">
       <div class="f"><label>Waiting on</label><input data-k="waiting_on" value="${esc(s.waiting_on)}" placeholder="Neil, store, Marty"></div>
       <div class="f"><label>Target launch</label><input data-k="target" value="${esc(s.target)}" placeholder="Mid-January"></div>
     </div>
-    ${s.track==='menu' ? `<div class="hr"></div><div class="secl">Setup checklist (${done.size}/${CHECKLIST.length})</div>
+    ${s.track==='menu' ? `<div class="hr"></div><div class="secl" id="chkTitle">Setup checklist (${done.size}/${CHECKLIST.length})</div>
       <div class="checks">${CHECKLIST.map(c=>`<label><input type="checkbox" data-check="${esc(c)}" ${done.has(c)?'checked':''}>${esc(c)}</label>`).join('')}</div>` : ''}
     <div class="hr"></div>
     <div class="secl">Notes</div>
-    <textarea id="noteIn" placeholder="What happened? Who said what?"></textarea>
-    <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="primary" id="noteBtn">Add note</button></div>
-    <div class="notes">${notesFor(s.id).map(n=>`<div class="n ${n.note.startsWith('→')?'auto':''}"><span class="when">${esc(n.date)}</span>${esc(n.note)}</div>`).join('') || '<div class="empty">No notes yet</div>'}</div>
+    <textarea id="noteIn" placeholder="What happened? Who said what?">${esc(keepNote)}</textarea>
+    <div class="noterow">
+      <div class="f"><label>Note date</label><input type="date" id="noteDate" value="${today()}"></div>
+      <button class="gold" id="noteBtn" style="min-height:42px">Add note</button>
+    </div>
+    <div class="notes">${notesFor(s.id).map(n=>`<div class="n ${n.note.startsWith('→')?'auto':''}"><span class="when">${esc(niceD(n.date))}</span>${esc(n.note)}</div>`).join('') || '<div class="empty">No notes yet</div>'}</div>
     <div class="hr"></div>
-    <button id="archBtn" style="color:var(--danger)">${isOn(s.archived)?'Restore store':'Archive store'}</button>
+    <button id="archBtn" style="color:var(--red-t)">${isOn(s.archived)?'Restore store':'Archive store'}</button>
   `;
   const body = $('#dBody');
   body.querySelectorAll('[data-k]').forEach(inp=>{
     inp.onchange = ()=>{
-      const k = inp.dataset.k; let v = inp.value.trim();
+      const k = inp.dataset.k; const v = inp.value.trim();
       if(s[k]===v) return;
       s[k]=v;
       if(k==='track' && !TRACKS[v].stages.includes(s.stage)){ s.stage = TRACKS[v].stages[0]; s.stage_since = today(); }
@@ -555,25 +617,48 @@ function renderDrawer(){
       if(['track','next_date','next_time'].includes(k)) renderDrawer();
     };
   });
-  body.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{ moveStage(s.id, b.dataset.stage); renderDrawer(); });
+  body.querySelectorAll('.stages button').forEach(b=>b.onclick=async()=>{ await moveStage(s.id, b.dataset.stage); renderDrawer(); });
   body.querySelectorAll('[data-check]').forEach(cb=>cb.onchange=()=>{
     const set = new Set(doneList(s)); cb.checked ? set.add(cb.dataset.check) : set.delete(cb.dataset.check);
     s.checklist = CHECKLIST.filter(c=>set.has(c)).join('|'); saveStore(s);
-    body.querySelector('.checks').previousElementSibling.textContent = `Setup checklist (${set.size}/${CHECKLIST.length})`;
+    $('#chkTitle').textContent = `Setup checklist (${set.size}/${CHECKLIST.length})`;
   });
-  $('#noteBtn').onclick = ()=>{ const v=$('#noteIn').value.trim(); if(!v){ $('#noteIn').focus(); return; } addNote(s.id, v); renderDrawer(); toast('Note added'); };
-  if($('#icsBtn')) $('#icsBtn').onclick = ()=>downloadICS(s);
+  $('#noteBtn').onclick = ()=>{
+    const v=$('#noteIn').value.trim(); if(!v){ $('#noteIn').focus(); toast('Type a note first'); return; }
+    addNote(s.id, v, $('#noteDate').value || today()); $('#noteIn').value=''; renderDrawer(); toast('Note added');
+  };
+  bindCal(body);
   $('#archBtn').onclick = ()=>{ s.archived = isOn(s.archived)?'':'TRUE'; saveStore(s); toast(isOn(s.archived)?'Archived':'Restored'); closeDrawer(); };
 }
 
 /* ===================== ACTIONS ===================== */
-function saveStore(s){ s.updated = nowStamp(); const snap = s; enqueue(()=>backend.saveStore(snap)); }
-function addNote(storeId, text){ const n = {id:uid('n'), store_id:storeId, date:today(), note:text}; state.notes.push(n); enqueue(()=>backend.addNote(n)); }
-function moveStage(id, stage){
+function saveStore(s){ s.updated = nowStamp(); enqueue(()=>backend.saveStore(s)); }
+function addNote(storeId, text, date){ const n = {id:uid('n'), store_id:storeId, date:date||today(), note:text}; state.notes.push(n); enqueue(()=>backend.addNote(n)); }
+
+function askDate(title, date, time){
+  return new Promise(resolve=>{
+    $('#dlgTitle').textContent = title; $('#dlgDate').value = date||''; $('#dlgTime').value = time||''; $('#dlgErr').style.display='none';
+    $('#dateDlg').classList.add('on'); setTimeout(()=>$('#dlgDate').focus(),50);
+    const done = v => { $('#dateDlg').classList.remove('on'); $('#dlgOk').onclick=$('#dlgCancel').onclick=null; resolve(v); };
+    $('#dlgDate').oninput = ()=>$('#dlgErr').style.display='none';
+    $('#dlgOk').onclick = ()=>{ if(!$('#dlgDate').value){ $('#dlgErr').style.display='block'; return; } done({date:$('#dlgDate').value, time:$('#dlgTime').value}); };
+    $('#dlgCancel').onclick = ()=>done(null);
+  });
+}
+async function moveStage(id, stage){
   const s = state.stores.find(x=>x.id===id); if(!s || s.stage===stage) return;
+  const ask = ASK_DATE[`${s.track}:${stage}`];
+  if(ask){
+    const r = await askDate(`${ask} date: ${s.store}`, s.next_date, s.next_time);
+    if(!r) return;
+    s.next_step = ask; s.next_date = r.date; s.next_time = r.time;
+  }
   const from = s.stage; s.stage = stage; s.stage_since = today();
-  if(stage==='Live' && s.track==='menu'){ const set=new Set(doneList(s)); set.add('Launched'); s.checklist = CHECKLIST.filter(c=>set.has(c)).join('|'); }
-  saveStore(s); addNote(s.id, `→ Moved from ${from} to ${stage}`);
+  if(DONE_STAGES.includes(stage)){
+    s.waiting_on = '';
+    if(s.track==='menu'){ const set=new Set(doneList(s)); set.add('Launched'); s.checklist = CHECKLIST.filter(c=>set.has(c)).join('|'); }
+  }
+  saveStore(s); addNote(s.id, `→ Moved from ${from} to ${stage}${ask?` (${ask.toLowerCase()} ${shortD(s.next_date)})`:''}`);
   toast(`${s.store} → ${stage}`);
   if(state.view==='board') renderBoard(); renderTabs();
 }
@@ -584,107 +669,164 @@ function addStore(){
   setTimeout(()=>$('#dBody [data-k=store]')?.focus(), 250);
 }
 async function seed(){
-  const d = starterData();
   setStatus('Loading starter data…');
-  try{ await backend.seed(d); await load(); toast('Starter data loaded'); }catch(e){ console.error(e); toast('Could not load starter data'); }
+  try{ await backend.seed(starterData()); await load(); toast('Starter data loaded'); }catch(e){ console.error(e); toast('Could not load starter data'); }
 }
 
 /* ===================== CALENDAR ===================== */
 function eventTimes(s){
   const [h,m] = (s.next_time||CONFIG.DEFAULT_TIME).split(':').map(Number);
   const start = parseD(s.next_date); start.setHours(h,m,0,0);
-  const end = new Date(start.getTime()+CONFIG.EVENT_MINUTES*60000);
-  return {start,end};
+  return {start, end:new Date(start.getTime()+CONFIG.EVENT_MINUTES*60000)};
 }
-function isoLocal(d){
-  const off = -d.getTimezoneOffset(), sign = off>=0?'+':'-', a=Math.abs(off);
-  return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${sign}${pad(Math.floor(a/60))}:${pad(a%60)}`;
-}
+const localISO = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 function eventText(s){
   const subject = `${s.store}: ${s.next_step||'Follow up'}`;
   const lines = [`Status: ${TRACKS[s.track]?.label} / ${s.stage}`];
   if(s.rep) lines.push(`Rep: ${s.rep}`);
   if(s.waiting_on) lines.push(`Waiting on: ${s.waiting_on}`);
   if(s.target) lines.push(`Target launch: ${s.target}`);
-  const last = notesFor(s.id).find(n=>!n.note.startsWith('→'));
-  if(last) lines.push(`Last note (${last.date}): ${last.note}`);
+  const last = lastNote(s.id); if(last) lines.push(`Last note (${shortD(last.date)}): ${last.note}`);
   return {subject, body: lines.join('\n')};
 }
-function outlookLink(s){
-  if(!s.next_date) return '#';
+// Outlook mobile app (iPhone / Android)
+function outlookAppLink(s){
   const {start,end} = eventTimes(s); const {subject,body} = eventText(s);
-  const p = {path:'/calendar/action/compose', rru:'addevent', subject, body, startdt:isoLocal(start), enddt:isoLocal(end)};
-  return `${CONFIG.OUTLOOK_HOST}/calendar/0/deeplink/compose?` + Object.entries(p).map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&');
+  const p = {title:subject, start:localISO(start), end:localISO(end), description:body};
+  return 'ms-outlook://events/new?' + Object.entries(p).map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&');
 }
+// .ics file: opens in desktop Outlook (or the phone's calendar)
 function downloadICS(s){
   const {start,end} = eventTimes(s); const {subject,body} = eventText(s);
   const z = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
   const e = t => String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
-  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Drayton//Rollout Tracker//EN','BEGIN:VEVENT',
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Drayton//Rollout Tracker//EN','METHOD:PUBLISH','BEGIN:VEVENT',
     `UID:${s.id}-${s.next_date}@rollout-tracker`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(start)}`,`DTEND:${z(end)}`,
-    `SUMMARY:${e(subject)}`,`DESCRIPTION:${e(body)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    `SUMMARY:${e(subject)}`,`DESCRIPTION:${e(body)}`,'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY',`DESCRIPTION:${e(subject)}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
-  a.download = `${s.store.replace(/[^\w\- ]+/g,'').trim()||'event'}.ics`;
-  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+  a.download = `${s.store.replace(/[^\w\- ]+/g,'').trim()||'event'} - ${s.next_date}.ics`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
+  toast(isPhoneOS() ? 'Calendar file downloaded' : 'Downloaded: open it to add to Outlook');
 }
 
 /* ===================== WEEKLY UPDATE ===================== */
-function weeklyText(){
+const W = { // inline styles so it pastes cleanly into Outlook
+  wrap:'font-family:Segoe UI,Arial,sans-serif;font-size:13px;color:#111;line-height:1.45',
+  h1:'font-size:18px;font-weight:700;margin:0 0 4px',
+  sub:'color:#555;margin:0 0 14px',
+  h2:'font-size:14px;font-weight:700;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #E8C84A',
+  tbl:'border-collapse:collapse;width:100%;font-size:12.5px',
+  th:'text-align:left;background:#242424;color:#fff;padding:5px 8px;font-weight:600;border:1px solid #242424',
+  td:'padding:5px 8px;border:1px solid #ddd;vertical-align:top',
+  pill:'display:inline-block;background:#f3f3f3;border:1px solid #ddd;border-radius:10px;padding:1px 8px;margin:0 4px 4px 0',
+  att:'color:#8a5a00;font-weight:600'
+};
+function weeklyData(){
   const live = state.stores.filter(s=>!isOn(s.archived));
-  const line = s => {
-    const out = [`* ${s.store}${s.rep?' - '+s.rep:''}`];
-    const subs = [];
-    const last = notesFor(s.id).find(n=>!n.note.startsWith('→'));
-    if(last) subs.push(last.note);
-    const nx = [s.next_step, s.next_date?shortD(s.next_date):''].filter(Boolean).join(' ');
-    if(nx) subs.push(`Next: ${nx}`);
-    if(s.waiting_on) subs.push(`Waiting on ${s.waiting_on}`);
-    if(s.target && !(last && last.note.toLowerCase().includes(s.target.toLowerCase()))) subs.push(`Target: ${s.target}`);
-    subs.forEach(x=>out.push(`   * ${x}`));
-    return out.join('\n');
-  };
-  let txt = `What is in process (${new Date().toLocaleDateString()}):\n`;
-  ['Lighting up','Committed','Demoed, on hold','Demo scheduled','Live'].forEach(st=>{
-    const g = live.filter(s=>s.track==='menu' && s.stage===st); if(!g.length) return;
-    txt += `\n${WEEKLY_HEADINGS[st]}\n\n${g.map(line).join('\n')}\n`;
-  });
-  ['uplift','hyperbi'].forEach(k=>{
-    const g = live.filter(s=>s.track===k && s.stage!=='Complete'); if(!g.length) return;
-    txt += `\n${TRACKS[k].label}:\n\n${g.map(s=>line(s).replace(/^\* /, `* [${s.stage}] `)).join('\n')}\n`;
-  });
-  return txt.trim();
+  const nextTxt = s => [s.next_step, s.next_date?dayD(s.next_date)+(s.next_time?' '+fmtTime(s.next_time):''):''].filter(Boolean).join(' · ');
+  const storeTxt = s => s.store + (s.rep ? ` (${s.rep})` : '');
+  return {live, nextTxt, storeTxt};
 }
-function openWeekly(){ $('#wText').value = weeklyText(); $('#weekly').classList.add('on'); }
+function weeklyHTML(){
+  const {live, nextTxt, storeTxt} = weeklyData();
+  const menu = live.filter(s=>s.track==='menu');
+  const by = st => menu.filter(s=>s.stage===st).sort((a,b)=>(a.next_date||'9').localeCompare(b.next_date||'9'));
+  const td = (v,extra='') => `<td style="${W.td}${extra}">${v||'<span style="color:#aaa">—</span>'}</td>`;
+  const table = (rows, withStage) => `<table style="${W.tbl}" cellpadding="0" cellspacing="0"><tr>
+      <th style="${W.th}">Store</th>${withStage?`<th style="${W.th}">Stage</th>`:''}<th style="${W.th}">Latest</th><th style="${W.th}">Next step</th><th style="${W.th}">Waiting on</th><th style="${W.th}">Launch</th></tr>`
+    + rows.map(s=>{ const ln=lastNote(s.id); return `<tr>${td('<b>'+esc(storeTxt(s))+'</b>')}${withStage?td(esc(s.stage)):''}${td(ln?esc(ln.note):'')}${td(esc(nextTxt(s)), isOver(s)?';color:#b00020;font-weight:600':'')}${td(s.waiting_on?`<span style="${W.att}">${esc(s.waiting_on)}</span>`:'')}${td(esc(s.target))}</tr>`; }).join('') + `</table>`;
+  const pills = rows => rows.map(s=>`<span style="${W.pill}">${esc(storeTxt(s))}${s.next_date?' · '+esc(dayD(s.next_date)):''}</span>`).join('');
+
+  const count = st => by(st).length;
+  let h = `<div style="${W.wrap}">
+    <div style="${W.h1}">Menu rollout update</div>
+    <div style="${W.sub}">Week of ${new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}&nbsp;·&nbsp;
+      <b>${count('Lighting up')}</b> lighting up · <b>${count('Committed')}</b> committed · <b>${count('Scheduling demo')+count('Demo scheduled')}</b> in demo stage · <b>${count('Demoed, on hold')}</b> on hold · <b>${count('Live')}</b> live</div>`;
+
+  const upcoming = live.filter(s=>s.next_date && daysFrom(s.next_date)>=0 && daysFrom(s.next_date)<=14).sort((a,b)=>a.next_date.localeCompare(b.next_date));
+  if(upcoming.length){
+    h += `<div style="${W.h2}">Coming up (next 2 weeks)</div><table style="${W.tbl}" cellpadding="0" cellspacing="0">`
+      + upcoming.map(s=>`<tr><td style="${W.td}width:110px;font-weight:600">${esc(dayD(s.next_date))}</td><td style="${W.td}"><b>${esc(s.store)}</b>: ${esc(s.next_step||'Follow up')}</td></tr>`).join('') + `</table>`;
+  }
+  const waiting = live.filter(s=>s.waiting_on && !isDone(s));
+  if(waiting.length){
+    h += `<div style="${W.h2}">Waiting on others</div><ul style="margin:0;padding-left:18px">`
+      + waiting.map(s=>`<li><b>${esc(s.store)}</b>: waiting on <span style="${W.att}">${esc(s.waiting_on)}</span>${s.next_step?` <span style="color:#666">(next: ${esc(s.next_step)})</span>`:''}</li>`).join('') + `</ul>`;
+  }
+  [['Lighting up','Currently lighting up'],['Committed','Committed, starting data pulls']].forEach(([st,title])=>{
+    const r = by(st); if(r.length) h += `<div style="${W.h2}">${title} (${r.length})</div>` + table(r);
+  });
+  const ds = [...by('Demo scheduled'), ...by('Scheduling demo')];
+  if(ds.length) h += `<div style="${W.h2}">Demos (${ds.length})</div>` + table(ds, true);
+  const hold = by('Demoed, on hold'); if(hold.length) h += `<div style="${W.h2}">Seen a demo, not moving forward yet (${hold.length})</div><div>${pills(hold)}</div>`;
+  const lv = by('Live'); if(lv.length) h += `<div style="${W.h2}">Live (${lv.length})</div><div>${pills(lv)}</div>`;
+  ['uplift','hyperbi'].forEach(k=>{
+    const r = live.filter(s=>s.track===k && s.stage!=='Complete'); if(r.length) h += `<div style="${W.h2}">${TRACKS[k].label} (${r.length})</div>` + table(r, true);
+  });
+  return h + `</div>`;
+}
+function weeklyText(){
+  const {live, nextTxt, storeTxt} = weeklyData();
+  const L = [];
+  const block = (title, rows, withStage) => {
+    if(!rows.length) return;
+    L.push('', `${title.toUpperCase()} (${rows.length})`);
+    rows.forEach(s=>{
+      const ln = lastNote(s.id);
+      L.push(`• ${storeTxt(s)}${withStage?' [' + s.stage + ']':''}`);
+      if(ln) L.push(`    ${ln.note}`);
+      const bits = [nextTxt(s) && `Next: ${nextTxt(s)}`, s.waiting_on && `Waiting on: ${s.waiting_on}`, s.target && `Launch: ${s.target}`].filter(Boolean);
+      if(bits.length) L.push(`    ${bits.join('  |  ')}`);
+    });
+  };
+  const by = st => live.filter(s=>s.track==='menu' && s.stage===st);
+  L.push(`MENU ROLLOUT UPDATE - week of ${new Date().toLocaleDateString()}`);
+  block('Currently lighting up', by('Lighting up'));
+  block('Committed, starting data pulls', by('Committed'));
+  block('Demos', [...by('Demo scheduled'), ...by('Scheduling demo')], true);
+  const hold = by('Demoed, on hold'); if(hold.length) L.push('', `SEEN A DEMO, NOT MOVING FORWARD YET (${hold.length})`, hold.map(storeTxt).join(', '));
+  const lv = by('Live'); if(lv.length) L.push('', `LIVE (${lv.length})`, lv.map(storeTxt).join(', '));
+  ['uplift','hyperbi'].forEach(k=>block(TRACKS[k].label, live.filter(s=>s.track===k && s.stage!=='Complete'), true));
+  return L.join('\n');
+}
+function openWeekly(){ $('#wPreview').innerHTML = weeklyHTML(); $('#weekly').classList.add('on'); }
 async function copyWeekly(){
-  const t = $('#wText');
-  try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand('copy'); }
-  toast('Copied');
+  const html = $('#wPreview').innerHTML, text = weeklyText();
+  try{
+    if(!window.ClipboardItem || !navigator.clipboard?.write) throw 0;
+    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);
+  }catch(e){
+    const r = document.createRange(); r.selectNodeContents($('#wPreview')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    document.execCommand('copy'); sel.removeAllRanges();
+  }
+  toast('Copied: paste into your email');
+}
+async function copyWeeklyText(){
+  const t = weeklyText();
+  try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('Copied as plain text');
 }
 
 /* ===================== WIRING ===================== */
 $('#q').oninput = e=>{ state.q = e.target.value; state.view==='followups'?renderFollowups():renderBoard(); };
 $('#rep').onchange = e=>{ state.rep = e.target.value; render(); };
-$('#waitBtn').onclick = ()=>{ state.waitOnly = !state.waitOnly; render(); };
-$('#agenda').onclick = ()=>{ state.view='followups'; render(); };
 $('#addBtn').onclick = addStore; $('#fab').onclick = addStore;
 $('#closeBtn').onclick = closeDrawer; $('#scrim').onclick = closeDrawer;
-$('#weeklyBtn').onclick = openWeekly; $('#wClose').onclick = ()=>$('#weekly').classList.remove('on'); $('#copyBtn').onclick = copyWeekly;
-$('#authBtn').onclick = signIn;
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('#weekly').classList.contains('on')) $('#weekly').classList.remove('on'); else if(state.openId) closeDrawer(); }});
+$('#weeklyBtn').onclick = openWeekly; $('#wClose').onclick = ()=>$('#weekly').classList.remove('on');
+$('#copyBtn').onclick = copyWeekly; $('#copyTxtBtn').onclick = copyWeeklyText;
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('#dateDlg').classList.contains('on')) $('#dlgCancel').click(); else if($('#weekly').classList.contains('on')) $('#weekly').classList.remove('on'); else if(state.openId) closeDrawer(); }});
 let lastMobile = isMobile();
 addEventListener('resize', ()=>{ if(isMobile()!==lastMobile){ lastMobile=isMobile(); if(state.view==='board') renderBoard(); }});
-// pick up edits made directly in the sheet or on another device
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState==='visible' && !DEMO && !state.openId && !pendingWrites && Date.now()-state.lastLoad>60000) load();
 });
 
 if(DEMO) load();
 else {
-  // wait for Google's script, then try a silent sign-in
   const start = Date.now();
   (function waitG(){
-    if(window.google?.accounts?.oauth2) {
+    if(window.google?.accounts?.oauth2){
       try{ const s=JSON.parse(sessionStorage.getItem('rt_tok')); if(s && Date.now()<s.e){ auth.token=s.t; auth.exp=s.e; } }catch(e){}
       auth.token ? load() : showSignIn();
     } else if(Date.now()-start<8000) setTimeout(waitG,150);
