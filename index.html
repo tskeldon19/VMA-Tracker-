@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rollouts">
+<meta name="theme-color" content="#1f2937">
+<title>Rollout Tracker</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--line2:#d1d5db;
+  --accent:#1d4ed8;--accent-bg:#e8efff;--warn:#92400e;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;
+  --ok:#166534;--ok-bg:#dcfce7;--col:#eceef2;--radius:10px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-size:15px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:38px}
+button:hover{background:#f9fafb}
+button.primary{background:var(--text);color:#fff;border-color:var(--text)}
+button.primary:hover{background:#374151}
+button.ghost{border-color:transparent;background:transparent}
+input,select,textarea{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-height:40px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:600;font-size:17px;margin-right:6px}
+.tabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{border:none;background:transparent;padding:8px 12px;border-radius:8px;color:var(--muted);white-space:nowrap}
+.tab.on{background:var(--col);color:var(--text);font-weight:500}
+.tab .n{font-size:12px;color:var(--muted);margin-left:4px}
+.spacer{flex:1}
+.status{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.tools input[type=search]{max-width:220px}
+.tools select{max-width:150px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;background:#fff;min-height:36px}
+.chip.on{background:var(--warn-bg);border-color:#f2d58a;color:var(--warn)}
+.agenda{font-size:13px;color:var(--muted);cursor:pointer}
+.agenda b{color:var(--danger);font-weight:600}
+
+main{padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.banner{background:var(--accent-bg);color:#1e3a8a;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;align-items:start}
+.col{background:var(--col);border-radius:var(--radius);padding:10px;min-height:120px}
+.col.over{outline:2px dashed var(--accent);outline-offset:-2px}
+.colh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:#374151;padding:2px 4px 10px;cursor:default;user-select:none}
+.colh .cnt{font-weight:400;color:var(--muted)}
+.colh .chev{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 11px;margin-bottom:8px;cursor:pointer;touch-action:manipulation}
+.card:hover{border-color:var(--line2)}
+.card[draggable=true]{cursor:grab}
+.card.dragging{opacity:.4}
+.card .nm{font-weight:600;font-size:14px;line-height:1.3}
+.card .rp{font-size:12px;color:var(--muted);margin-top:2px}
+.card .nx{font-size:12px;margin-top:6px;color:#374151}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--col);color:#374151}
+.tag.wait{background:var(--warn-bg);color:var(--warn)}
+.tag.date{background:var(--accent-bg);color:var(--accent)}
+.tag.over{background:var(--danger-bg);color:var(--danger)}
+.tag.stale{background:#f3f4f6;color:var(--muted)}
+.prog{height:4px;background:var(--col);border-radius:4px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:#16a34a}
+.empty{font-size:12px;color:var(--muted);padding:6px 4px}
+
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.li{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.li:last-child{border-bottom:none}
+.li .d{font-size:13px;font-weight:600}
+.li .d.over{color:var(--danger)}
+.li .s{font-size:12px;color:var(--muted)}
+.sech{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 8px}
+
+.fab{display:none}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);z-index:50;transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);padding-top:max(12px,env(safe-area-inset-top))}
+.dh .t{font-weight:600;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db{padding:14px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{margin-bottom:12px}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.stages button{font-size:13px;padding:6px 10px;min-height:36px}
+.stages button.on{background:var(--text);color:#fff;border-color:var(--text)}
+.checks label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text);padding:8px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.checks input{width:20px;height:20px;min-height:0;flex:none}
+.cal{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cal a,.cal button{font-size:13px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;min-height:38px;color:var(--accent);background:#fff}
+.notes .n{border-left:3px solid var(--line2);padding:4px 0 4px 10px;margin:8px 0;font-size:14px;white-space:pre-wrap}
+.notes .n.auto{color:var(--muted);font-size:13px}
+.notes .n .when{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.secl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(17,24,39,.35);padding:16px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:12px;width:min(640px,100%);max-height:90vh;display:flex;flex-direction:column}
+.mbox .dh{padding-top:12px}
+.mbox textarea{min-height:50vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:70;display:none}
+
+@media (max-width:760px){
+  header{position:static;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+  .brand{font-size:16px}
+  .tabs{width:100%;order:3}
+  .hide-m{display:none}
+  .tools input[type=search]{max-width:none;flex:1 1 100%}
+  .tools select{flex:1 1 110px;max-width:none;min-width:110px}
+  .tools{gap:6px}
+  main{padding:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .board{display:block}
+  .col{margin-bottom:10px;min-height:0}
+  .colh{cursor:pointer;padding:6px 4px;min-height:36px}
+  .colh .chev{display:inline}
+  .col.collapsed .cards{display:none}
+  .card{padding:12px}
+  .li{grid-template-columns:84px 1fr;}
+  .li .act{grid-column:1/-1}
+  .fab{display:flex;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;border-radius:50%;background:var(--text);color:#fff;border:none;font-size:28px;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .drawer{width:100%}
+  .grid2{grid-template-columns:1fr}
+  .mbox{max-height:100%;height:100%;border-radius:0}
+  .modal{padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span class="brand">Rollout Tracker</span>
+    <nav class="tabs" id="tabs"></nav>
+    <span class="spacer"></span>
+    <span class="status" id="status"></span>
+    <button id="authBtn" class="hide-m" style="display:none">Sign in</button>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search stores, notes">
+    <select id="rep"><option value="">All reps</option></select>
+    <button class="chip" id="waitBtn">Waiting on</button>
+    <span class="agenda" id="agenda"></span>
+    <span class="spacer hide-m"></span>
+    <button id="weeklyBtn">Weekly update</button>
+    <button class="primary hide-m" id="addBtn">+ Add store</button>
+  </div>
+</header>
+
+<main id="main"></main>
+<button class="fab" id="fab" aria-label="Add store">+</button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Store details">
+  <div class="dh"><button class="ghost" id="closeBtn" aria-label="Close">&larr; Back</button><span class="t" id="dTitle"></span></div>
+  <div class="db" id="dBody"></div>
+</aside>
+
+<div class="modal" id="weekly">
+  <div class="mbox">
+    <div class="dh"><span class="t">Weekly update</span><button id="copyBtn" class="primary">Copy</button><button class="ghost" id="wClose">Close</button></div>
+    <div class="db"><textarea id="wText"></textarea></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* ===================== CONFIG ===================== */
+const CONFIG = {
+  // Same OAuth client as the CRM (works because both live on tskeldon19.github.io)
+  CLIENT_ID: '237629763930-6q7ue607d2u1ka1ortgmlg9on0jhikss.apps.googleusercontent.com',
+  // Paste the ID from your new Google Sheet's URL. Leave blank to run in demo mode.
+  SHEET_ID: '',
+  // Work / Microsoft 365 account. Use 'https://outlook.live.com' for a personal Outlook.com account.
+  OUTLOOK_HOST: 'https://outlook.office.com',
+  DEFAULT_TIME: '09:00',
+  EVENT_MINUTES: 30,
+  STALE_DAYS: 14
+};
+
+const TRACKS = {
+  menu:    { label:'Menu rollout', stages:['Demo scheduled','Demoed, on hold','Committed','Lighting up','Live'] },
+  uplift:  { label:'Uplifts',      stages:['Look-in','Decision pending','Moving forward','Complete'] },
+  hyperbi: { label:'Hyper BI',     stages:['Interested','Waiting on go-ahead','Training scheduled','Live'] }
+};
+const CHECKLIST = ['Forms signed','Data pull','RSS','Integration submitted','Integration live','Launched'];
+const WEEKLY_HEADINGS = {
+  'Lighting up':'Currently lighting up:',
+  'Committed':'Committed to moving forward:',
+  'Demoed, on hold':'Seen a demo, not moving forward yet:',
+  'Demo scheduled':'Demoing soon:',
+  'Live':'Live:'
+};
+const COLS = ['id','track','stage','store','rep','next_step','next_date','next_time','waiting_on','target','checklist','stage_since','updated','archived'];
+const NOTE_COLS = ['id','store_id','date','note'];
+
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const nowStamp = () => { const d=new Date(); return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const parseD = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const daysFrom = s => s ? Math.round((parseD(s) - parseD(today())) / 864e5) : null;
+const shortD = s => { if(!s) return ''; const d=parseD(s); return `${d.getMonth()+1}/${d.getDate()}`; };
+const niceD = s => { if(!s) return ''; return parseD(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); };
+const isMobile = () => matchMedia('(max-width:760px)').matches;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2200); }
+function setStatus(s){ $('#status').textContent = s; }
+const isOn = v => v === true || v === 'TRUE' || v === 'true';
+
+/* ===================== STARTER DATA ===================== */
+function starterData(){
+  const t = today();
+  const S = (track,stage,store,rep,o={}) => ({ id:uid('s'), track, stage, store, rep:rep||'', next_step:o.next||'', next_date:o.date||'', next_time:'',
+    waiting_on:o.wait||'', target:o.target||'', checklist:(o.done||[]).join('|'), stage_since:t, updated:nowStamp(), archived:'', _note:o.note||'' });
+  const stores = [
+    S('menu','Live','Bouchard Honda/Acura','',{done:CHECKLIST, note:'Launched Honda/Acura - going well so far'}),
+    S('menu','Lighting up','Bouchard Nissan/Kia','',{next:'Launch',date:'2027-01-04',target:'Week of 1/4',note:'Penciled in for the week of 1/4'}),
+    S('menu','Lighting up','Pride','',{next:'Hear back from store on integration',wait:'Store',done:['Forms signed','Data pull','Integration submitted'],note:'Integration in process - have not heard back from the store yet'}),
+    S('menu','Lighting up','Grieco Toyota','',{next:'Launch',target:'Next week',done:['Forms signed','Data pull','RSS','Integration submitted','Integration live'],note:'Integration live, launching next week'}),
+    S('menu','Lighting up','Grieco Hyundai','',{next:'Neil to process integration',wait:'Neil',done:['Forms signed','Data pull','Integration submitted'],note:'Data pull complete this week. Submitted for integration Friday 12/4 - waiting on Neil to process on his end'}),
+    S('menu','Lighting up','Burlington Subaru + Burlington Hyundai','Nate',{next:'Data pull',date:'2026-12-16',done:['Forms signed'],note:'Forms signed, data pull scheduled 12/16'}),
+    S('menu','Lighting up','McGee Toyota','Nate',{target:'Mid-late January',done:['Forms signed','Data pull','RSS'],note:'Data pull + RSS complete. Targeting mid-late January launch'}),
+    S('menu','Committed','Elmwood Dodge','Jay',{next:'Get dates on the calendar',wait:'T (back from vacation)',target:'Early February',note:'Confirmed they want to move forward. Waiting for T to be back from vacation to get dates on the calendar. Realistically early February to go live'}),
+    S('menu','Committed','Herb Connolly','',{next:'Data pull',date:'2026-12-22',target:'Mid-January',note:'Data pull scheduled Dec 22'}),
+    S('menu','Demoed, on hold','Parkway Honda','D'),
+    S('menu','Demoed, on hold','Irwin Chevy','Eric'),
+    S('menu','Demoed, on hold','Best Chrysler','Zac'),
+    S('menu','Demoed, on hold','Kelly Nissan','Zac'),
+    S('menu','Demo scheduled','St J Subaru','Nate'),
+    S('menu','Demo scheduled','Country Hyundai Nissan VW','Cody',{note:'Interested in Hyper BI mostly'}),
+    S('uplift','Decision pending','Quirk Chevy','',{note:'Came back in at 226.50'}),
+    S('uplift','Decision pending','Harr','',{wait:'Marty',next:'Marty to decide on moving forward',note:'Look-in results were great. Waiting on Marty to find out if he wants to move forward'}),
+    S('hyperbi','Training scheduled','Best CDJR Plymouth','',{next:'Live training',target:'Next week',note:'Live training next week'}),
+    S('hyperbi','Waiting on go-ahead','Quirk - Subaru, Hyundai, Kia Braintree, Kia South, CDJR Dorchester','',{wait:'Quirk',note:'Waiting for go-ahead'})
+  ];
+  const notes = stores.filter(s=>s._note).map(s=>({id:uid('n'),store_id:s.id,date:t,note:s._note}));
+  stores.forEach(s=>delete s._note);
+  return {stores, notes};
+}
+
+/* ===================== BACKENDS ===================== */
+const DemoBackend = {
+  key:'rollout_tracker_demo_v1',
+  async load(){
+    let d=null; try{ d = JSON.parse(localStorage.getItem(this.key)); }catch(e){}
+    if(!d){ d = starterData(); this._persist(d); }
+    return d;
+  },
+  _persist(d){ try{ localStorage.setItem(this.key, JSON.stringify(d)); }catch(e){} },
+  async saveStore(){ this._persist({stores:state.stores, notes:state.notes}); },
+  async addNote(){ this._persist({stores:state.stores, notes:state.notes}); },
+  async seed(){}
+};
+
+const auth = { token:null, exp:0, client:null, pending:null };
+function initAuth(){
+  if(!window.google?.accounts?.oauth2) return false;
+  if(!auth.client){
+    auth.client = google.accounts.oauth2.initTokenClient({
+      client_id: CONFIG.CLIENT_ID,
+      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      callback: r => {
+        const p = auth.pending; auth.pending = null;
+        if(r.error){ p?.reject(r); return; }
+        auth.token = r.access_token; auth.exp = Date.now() + (r.expires_in-60)*1000;
+        try{ sessionStorage.setItem('rt_tok', JSON.stringify({t:auth.token,e:auth.exp})); }catch(e){}
+        p?.resolve(auth.token);
+      }
+    });
+  }
+  return true;
+}
+function getToken(interactive){
+  if(auth.token && Date.now() < auth.exp) return Promise.resolve(auth.token);
+  try{ const s=JSON.parse(sessionStorage.getItem('rt_tok')); if(s && Date.now()<s.e){ auth.token=s.t; auth.exp=s.e; return Promise.resolve(s.t);} }catch(e){}
+  if(!initAuth()) return Promise.reject(new Error('Google sign-in not loaded'));
+  return new Promise((resolve,reject)=>{
+    auth.pending = {resolve,reject};
+    auth.client.requestAccessToken({prompt: interactive ? 'consent' : ''});
+  });
+}
+
+const SheetsBackend = {
+  base(){ return `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}`; },
+  async api(path, opts={}, retry=true){
+    const tok = await getToken(false);
+    const r = await fetch(this.base()+path, {...opts, headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'}});
+    if(r.status===401 && retry){ auth.token=null; auth.exp=0; try{sessionStorage.removeItem('rt_tok');}catch(e){} return this.api(path,opts,false); }
+    if(!r.ok){ const t = await r.text(); throw new Error(`Sheets ${r.status}: ${t.slice(0,200)}`); }
+    return r.json();
+  },
+  async ensureTabs(){
+    const meta = await this.api('?fields=sheets.properties.title');
+    const have = new Set(meta.sheets.map(s=>s.properties.title));
+    const add = ['Stores','Notes'].filter(t=>!have.has(t));
+    if(add.length){
+      await this.api(':batchUpdate',{method:'POST',body:JSON.stringify({requests:add.map(title=>({addSheet:{properties:{title, gridProperties:{frozenRowCount:1}}}}))})});
+    }
+    const hdr = await this.api(`/values:batchGet?ranges=${encodeURIComponent('Stores!A1:N1')}&ranges=${encodeURIComponent('Notes!A1:D1')}`);
+    const data = [];
+    if(!hdr.valueRanges[0].values) data.push({range:'Stores!A1:N1', values:[COLS]});
+    if(!hdr.valueRanges[1].values) data.push({range:'Notes!A1:D1', values:[NOTE_COLS]});
+    if(data.length) await this.api('/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data})});
+  },
+  async load(){
+    await this.ensureTabs();
+    const r = await this.api(`/values:batchGet?ranges=${encodeURIComponent('Stores!A2:N')}&ranges=${encodeURIComponent('Notes!A2:D')}`);
+    const sRows = r.valueRanges[0].values || [], nRows = r.valueRanges[1].values || [];
+    const stores = [], notes = [];
+    sRows.forEach((row,i)=>{ if(!row[0]) return; const o={_row:i+2}; COLS.forEach((c,j)=>o[c]=row[j]??''); stores.push(o); });
+    nRows.forEach(row=>{ if(!row[0]) return; const o={}; NOTE_COLS.forEach((c,j)=>o[c]=row[j]??''); notes.push(o); });
+    return {stores, notes};
+  },
+  rowOf(s){ return COLS.map(c=>s[c]??''); },
+  async saveStore(s){
+    if(s._row){
+      await this.api(`/values/${encodeURIComponent(`Stores!A${s._row}:N${s._row}`)}?valueInputOption=RAW`,{method:'PUT',body:JSON.stringify({values:[this.rowOf(s)]})});
+    } else {
+      const r = await this.api(`/values/${encodeURIComponent('Stores!A:N')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:[this.rowOf(s)]})});
+      const m = /![A-Z]+(\d+)/.exec(r.updates?.updatedRange||''); if(m) s._row = Number(m[1]);
+    }
+  },
+  async addNote(n){
+    await this.api(`/values/${encodeURIComponent('Notes!A:D')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:[NOTE_COLS.map(c=>n[c]??'')]})});
+  },
+  async seed(d){
+    await this.api(`/values/${encodeURIComponent('Stores!A:N')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:d.stores.map(s=>this.rowOf(s))})});
+    if(d.notes.length) await this.api(`/values/${encodeURIComponent('Notes!A:D')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:d.notes.map(n=>NOTE_COLS.map(c=>n[c]??''))})});
+  }
+};
+
+const DEMO = !CONFIG.SHEET_ID || new URLSearchParams(location.search).has('demo');
+const backend = DEMO ? DemoBackend : SheetsBackend;
+
+/* write queue so saves never overlap */
+let queue = Promise.resolve(), pendingWrites = 0;
+function enqueue(fn){
+  pendingWrites++; setStatus('Saving…');
+  queue = queue.then(fn).then(()=>{ pendingWrites--; if(!pendingWrites) setStatus(DEMO?'Demo mode':'Saved'); })
+    .catch(e=>{ pendingWrites--; console.error(e); setStatus('Save failed'); toast('Save failed. Check connection and refresh.'); });
+  return queue;
+}
+
+/* ===================== STATE ===================== */
+const state = { stores:[], notes:[], track:'menu', view:'board', q:'', rep:'', waitOnly:false, openId:null, collapsed:{}, lastLoad:0 };
+try{ Object.assign(state, {collapsed: JSON.parse(localStorage.getItem('rt_collapsed')||'{}')}); }catch(e){}
+try{ const v = localStorage.getItem('rt_tab'); if(v) { const [t,vw]=v.split(':'); state.track=t; state.view=vw; } }catch(e){}
+
+async function load(){
+  setStatus('Loading…');
+  try{
+    const d = await backend.load();
+    state.stores = d.stores; state.notes = d.notes; state.lastLoad = Date.now();
+    setStatus(DEMO ? 'Demo mode' : 'Synced');
+    $('#authBtn').style.display = 'none';
+    render();
+  }catch(e){
+    console.error(e);
+    setStatus('Not signed in');
+    showSignIn(e);
+  }
+}
+function showSignIn(e){
+  $('#main').innerHTML = `<div class="banner"><div style="flex:1">Sign in with Google to load your tracker sheet.${e && !/sign-in|popup|access_denied/i.test(e.message||'') ? `<br><small>${esc(e.message||'')}</small>`:''}</div><button class="primary" id="signIn2">Sign in</button></div>`;
+  $('#signIn2').onclick = signIn;
+  $('#authBtn').style.display = '';
+}
+async function signIn(){ try{ await getToken(true); await load(); }catch(e){ toast('Sign-in cancelled'); } }
+
+/* ===================== DERIVED ===================== */
+const notesFor = id => state.notes.filter(n=>n.store_id===id).reverse().sort((a,b)=> (b.date||'').localeCompare(a.date||'') );
+function visible(track){
+  const q = state.q.toLowerCase();
+  return state.stores.filter(s=>{
+    if(isOn(s.archived)) return false;
+    if(track && s.track!==track) return false;
+    if(state.rep && s.rep!==state.rep) return false;
+    if(state.waitOnly && !s.waiting_on) return false;
+    if(q){
+      const hay = [s.store,s.rep,s.next_step,s.waiting_on,s.target, ...notesFor(s.id).map(n=>n.note)].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+const doneList = s => (s.checklist||'').split('|').filter(Boolean);
+
+/* ===================== RENDER ===================== */
+function render(){
+  renderTabs(); renderReps(); renderAgenda();
+  $('#waitBtn').classList.toggle('on', state.waitOnly);
+  if(state.view==='followups') renderFollowups(); else renderBoard();
+  if(state.openId) renderDrawer();
+}
+function renderTabs(){
+  const live = state.stores.filter(s=>!isOn(s.archived));
+  const items = Object.entries(TRACKS).map(([k,t])=>({k, label:t.label, n: live.filter(s=>s.track===k && !['Live','Complete'].includes(s.stage)).length}));
+  const fu = live.filter(s=>s.next_date).length;
+  $('#tabs').innerHTML = items.map(i=>`<button class="tab ${state.view==='board'&&state.track===i.k?'on':''}" data-t="${i.k}">${esc(i.label)}<span class="n">${i.n}</span></button>`).join('')
+    + `<button class="tab ${state.view==='followups'?'on':''}" data-t="followups">Follow-ups<span class="n">${fu}</span></button>`;
+  $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+    if(b.dataset.t==='followups'){ state.view='followups'; } else { state.view='board'; state.track=b.dataset.t; }
+    try{ localStorage.setItem('rt_tab', `${state.track}:${state.view}`);}catch(e){}
+    render();
+  });
+}
+function renderReps(){
+  const reps = [...new Set(state.stores.map(s=>s.rep).filter(Boolean))].sort();
+  const sel = $('#rep'); const cur = state.rep;
+  sel.innerHTML = '<option value="">All reps</option>' + reps.map(r=>`<option ${r===cur?'selected':''}>${esc(r)}</option>`).join('');
+}
+function renderAgenda(){
+  const live = state.stores.filter(s=>!isOn(s.archived) && s.next_date);
+  const over = live.filter(s=>daysFrom(s.next_date)<0).length;
+  const week = live.filter(s=>{const d=daysFrom(s.next_date); return d>=0 && d<=7;}).length;
+  $('#agenda').innerHTML = (over?`<b>${over} overdue</b> · `:'') + `${week} this week`;
+}
+function cardHTML(s){
+  const d = daysFrom(s.next_date);
+  const inStage = s.stage_since ? -daysFrom(s.stage_since) : 0;
+  const tags = [];
+  if(s.waiting_on) tags.push(`<span class="tag wait">Waiting: ${esc(s.waiting_on)}</span>`);
+  if(s.next_date) tags.push(`<span class="tag ${d<0?'over':'date'}">${d<0?'Overdue ':''}${esc(shortD(s.next_date))}</span>`);
+  else if(s.target) tags.push(`<span class="tag">${esc(s.target)}</span>`);
+  if(inStage>=CONFIG.STALE_DAYS && !['Live','Complete'].includes(s.stage)) tags.push(`<span class="tag stale">${inStage}d in stage</span>`);
+  const done = doneList(s).length;
+  const showProg = s.track==='menu' && ['Committed','Lighting up'].includes(s.stage);
+  return `<div class="card" data-id="${esc(s.id)}" ${isMobile()?'':'draggable="true"'}>
+    <div class="nm">${esc(s.store)}</div>
+    ${s.rep?`<div class="rp">${esc(s.rep)}</div>`:''}
+    ${s.next_step?`<div class="nx">Next: ${esc(s.next_step)}</div>`:''}
+    ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}
+    ${showProg?`<div class="prog" title="${done}/${CHECKLIST.length} steps"><i style="width:${Math.round(done/CHECKLIST.length*100)}%"></i></div>`:''}
+  </div>`;
+}
+function renderBoard(){
+  const t = TRACKS[state.track]; const items = visible(state.track);
+  const order = isMobile() ? [...t.stages].reverse() : t.stages; // phones: most active first
+  let html = DEMO ? `<div class="banner"><div style="flex:1">Demo mode: changes stay on this device. Add your Sheet ID in the config to sync.</div></div>` : '';
+  if(!DEMO && !state.stores.length) html += `<div class="banner"><div style="flex:1">Your sheet is empty. Load the stores from your current weekly list?</div><button class="primary" id="seedBtn">Load starter data</button></div>`;
+  html += `<div class="board">` + order.map(st=>{
+    const cards = items.filter(s=>s.stage===st).sort((a,b)=>(a.next_date||'9').localeCompare(b.next_date||'9') || a.store.localeCompare(b.store));
+    const key = state.track+':'+st; const col = isMobile() && state.collapsed[key];
+    return `<section class="col ${col?'collapsed':''}" data-stage="${esc(st)}">
+      <div class="colh" data-key="${esc(key)}"><span>${esc(st)} <span class="cnt">${cards.length}</span></span><span class="chev">${col?'▸':'▾'}</span></div>
+      <div class="cards">${cards.map(cardHTML).join('') || '<div class="empty">Nothing here</div>'}</div>
+    </section>`;
+  }).join('') + `</div>`;
+  $('#main').innerHTML = html;
+  if($('#seedBtn')) $('#seedBtn').onclick = seed;
+  bindBoard();
+}
+function bindBoard(){
+  document.querySelectorAll('.card').forEach(c=>{
+    c.onclick = ()=>openDrawer(c.dataset.id);
+    c.ondragstart = e=>{ e.dataTransfer.setData('text/plain', c.dataset.id); c.classList.add('dragging'); };
+    c.ondragend = ()=>c.classList.remove('dragging');
+  });
+  document.querySelectorAll('.col').forEach(col=>{
+    col.ondragover = e=>{ e.preventDefault(); col.classList.add('over'); };
+    col.ondragleave = ()=>col.classList.remove('over');
+    col.ondrop = e=>{ e.preventDefault(); col.classList.remove('over'); const id=e.dataTransfer.getData('text/plain'); if(id) moveStage(id, col.dataset.stage); };
+  });
+  document.querySelectorAll('.colh').forEach(h=>h.onclick=()=>{
+    if(!isMobile()) return;
+    state.collapsed[h.dataset.key] = !state.collapsed[h.dataset.key];
+    try{ localStorage.setItem('rt_collapsed', JSON.stringify(state.collapsed)); }catch(e){}
+    renderBoard();
+  });
+}
+function renderFollowups(){
+  const items = visible(null).filter(s=>s.next_date).sort((a,b)=>a.next_date.localeCompare(b.next_date)||(a.next_time||'').localeCompare(b.next_time||''));
+  const groups = [['Overdue', s=>daysFrom(s.next_date)<0], ['Today', s=>daysFrom(s.next_date)===0], ['Next 7 days', s=>{const d=daysFrom(s.next_date);return d>0&&d<=7;}], ['Later', s=>daysFrom(s.next_date)>7]];
+  const noDate = visible(null).filter(s=>!s.next_date && s.waiting_on);
+  let html = '';
+  groups.forEach(([name,fn])=>{
+    const g = items.filter(fn); if(!g.length) return;
+    html += `<div class="sech">${name}</div><div class="list">` + g.map(s=>`<div class="li" data-id="${esc(s.id)}">
+      <div class="d ${daysFrom(s.next_date)<0?'over':''}">${esc(niceD(s.next_date))}${s.next_time?`<div class="s">${esc(fmtTime(s.next_time))}</div>`:''}</div>
+      <div><div>${esc(s.store)}</div><div class="s">${esc(s.next_step||'Follow up')} · ${esc(TRACKS[s.track]?.label||'')} / ${esc(s.stage)}${s.waiting_on?' · waiting on '+esc(s.waiting_on):''}</div></div>
+      <div class="act"><a class="btn" href="${esc(outlookLink(s))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Add to Outlook</a></div>
+    </div>`).join('') + `</div>`;
+  });
+  if(noDate.length){
+    html += `<div class="sech">Waiting, no follow-up date set</div><div class="list">` + noDate.map(s=>`<div class="li" data-id="${esc(s.id)}">
+      <div class="d" style="color:var(--warn)">No date</div><div><div>${esc(s.store)}</div><div class="s">Waiting on ${esc(s.waiting_on)} · ${esc(s.stage)}</div></div><div></div></div>`).join('') + `</div>`;
+  }
+  $('#main').innerHTML = html || `<div class="banner">No follow-up dates set yet. Open a store and add a next date.</div>`;
+  document.querySelectorAll('.li').forEach(r=>r.onclick=()=>openDrawer(r.dataset.id));
+}
+
+/* ===================== DRAWER ===================== */
+function openDrawer(id){ state.openId=id; renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); document.body.style.overflow='hidden'; }
+function closeDrawer(){ state.openId=null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.style.overflow=''; render(); }
+function fmtTime(t){ if(!t) return ''; const [h,m]=t.split(':').map(Number); return `${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`; }
+
+function renderDrawer(){
+  const s = state.stores.find(x=>x.id===state.openId); if(!s) return closeDrawer();
+  const t = TRACKS[s.track]; const done = new Set(doneList(s));
+  const inStage = s.stage_since ? -daysFrom(s.stage_since) : 0;
+  $('#dTitle').textContent = s.store || 'New store';
+  $('#dBody').innerHTML = `
+    <div class="f"><label>Store</label><input data-k="store" value="${esc(s.store)}" placeholder="Store name"></div>
+    <div class="grid2">
+      <div class="f"><label>Rep</label><input data-k="rep" value="${esc(s.rep)}" list="repList" placeholder="Rep name"></div>
+      <div class="f"><label>Track</label><select data-k="track">${Object.entries(TRACKS).map(([k,v])=>`<option value="${k}" ${k===s.track?'selected':''}>${esc(v.label)}</option>`).join('')}</select></div>
+    </div>
+    <datalist id="repList">${[...new Set(state.stores.map(x=>x.rep).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+    <div class="f"><label>Status${s.stage_since?` · ${inStage} day${inStage===1?'':'s'} in stage`:''}</label>
+      <div class="stages">${t.stages.map(st=>`<button data-stage="${esc(st)}" class="${st===s.stage?'on':''}">${esc(st)}</button>`).join('')}</div></div>
+    <div class="hr"></div>
+    <div class="secl">Next up</div>
+    <div class="f"><label>Next step</label><input data-k="next_step" value="${esc(s.next_step)}" placeholder="Data pull, launch, follow-up call"></div>
+    <div class="grid2">
+      <div class="f"><label>Date</label><input type="date" data-k="next_date" value="${esc(s.next_date)}"></div>
+      <div class="f"><label>Time (optional)</label><input type="time" data-k="next_time" value="${esc(s.next_time)}"></div>
+    </div>
+    ${s.next_date ? `<div class="cal"><a class="btn" href="${esc(outlookLink(s))}" target="_blank" rel="noopener">Add to Outlook</a><button id="icsBtn">Download .ics</button></div>` : `<div class="empty" style="padding:0">Set a date to add it to Outlook.</div>`}
+    <div class="grid2" style="margin-top:12px">
+      <div class="f"><label>Waiting on</label><input data-k="waiting_on" value="${esc(s.waiting_on)}" placeholder="Neil, store, Marty"></div>
+      <div class="f"><label>Target launch</label><input data-k="target" value="${esc(s.target)}" placeholder="Mid-January"></div>
+    </div>
+    ${s.track==='menu' ? `<div class="hr"></div><div class="secl">Setup checklist (${done.size}/${CHECKLIST.length})</div>
+      <div class="checks">${CHECKLIST.map(c=>`<label><input type="checkbox" data-check="${esc(c)}" ${done.has(c)?'checked':''}>${esc(c)}</label>`).join('')}</div>` : ''}
+    <div class="hr"></div>
+    <div class="secl">Notes</div>
+    <textarea id="noteIn" placeholder="What happened? Who said what?"></textarea>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="primary" id="noteBtn">Add note</button></div>
+    <div class="notes">${notesFor(s.id).map(n=>`<div class="n ${n.note.startsWith('→')?'auto':''}"><span class="when">${esc(n.date)}</span>${esc(n.note)}</div>`).join('') || '<div class="empty">No notes yet</div>'}</div>
+    <div class="hr"></div>
+    <button id="archBtn" style="color:var(--danger)">${isOn(s.archived)?'Restore store':'Archive store'}</button>
+  `;
+  const body = $('#dBody');
+  body.querySelectorAll('[data-k]').forEach(inp=>{
+    inp.onchange = ()=>{
+      const k = inp.dataset.k; let v = inp.value.trim();
+      if(s[k]===v) return;
+      s[k]=v;
+      if(k==='track' && !TRACKS[v].stages.includes(s.stage)){ s.stage = TRACKS[v].stages[0]; s.stage_since = today(); }
+      if(k==='store') $('#dTitle').textContent = v;
+      saveStore(s);
+      if(['track','next_date','next_time'].includes(k)) renderDrawer();
+    };
+  });
+  body.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{ moveStage(s.id, b.dataset.stage); renderDrawer(); });
+  body.querySelectorAll('[data-check]').forEach(cb=>cb.onchange=()=>{
+    const set = new Set(doneList(s)); cb.checked ? set.add(cb.dataset.check) : set.delete(cb.dataset.check);
+    s.checklist = CHECKLIST.filter(c=>set.has(c)).join('|'); saveStore(s);
+    body.querySelector('.checks').previousElementSibling.textContent = `Setup checklist (${set.size}/${CHECKLIST.length})`;
+  });
+  $('#noteBtn').onclick = ()=>{ const v=$('#noteIn').value.trim(); if(!v){ $('#noteIn').focus(); return; } addNote(s.id, v); renderDrawer(); toast('Note added'); };
+  if($('#icsBtn')) $('#icsBtn').onclick = ()=>downloadICS(s);
+  $('#archBtn').onclick = ()=>{ s.archived = isOn(s.archived)?'':'TRUE'; saveStore(s); toast(isOn(s.archived)?'Archived':'Restored'); closeDrawer(); };
+}
+
+/* ===================== ACTIONS ===================== */
+function saveStore(s){ s.updated = nowStamp(); const snap = s; enqueue(()=>backend.saveStore(snap)); }
+function addNote(storeId, text){ const n = {id:uid('n'), store_id:storeId, date:today(), note:text}; state.notes.push(n); enqueue(()=>backend.addNote(n)); }
+function moveStage(id, stage){
+  const s = state.stores.find(x=>x.id===id); if(!s || s.stage===stage) return;
+  const from = s.stage; s.stage = stage; s.stage_since = today();
+  if(stage==='Live' && s.track==='menu'){ const set=new Set(doneList(s)); set.add('Launched'); s.checklist = CHECKLIST.filter(c=>set.has(c)).join('|'); }
+  saveStore(s); addNote(s.id, `→ Moved from ${from} to ${stage}`);
+  toast(`${s.store} → ${stage}`);
+  if(state.view==='board') renderBoard(); renderTabs();
+}
+function addStore(){
+  const t = state.view==='board' ? state.track : 'menu';
+  const s = {id:uid('s'), track:t, stage:TRACKS[t].stages[0], store:'', rep:state.rep||'', next_step:'', next_date:'', next_time:'', waiting_on:'', target:'', checklist:'', stage_since:today(), updated:nowStamp(), archived:''};
+  state.stores.push(s); saveStore(s); openDrawer(s.id);
+  setTimeout(()=>$('#dBody [data-k=store]')?.focus(), 250);
+}
+async function seed(){
+  const d = starterData();
+  setStatus('Loading starter data…');
+  try{ await backend.seed(d); await load(); toast('Starter data loaded'); }catch(e){ console.error(e); toast('Could not load starter data'); }
+}
+
+/* ===================== CALENDAR ===================== */
+function eventTimes(s){
+  const [h,m] = (s.next_time||CONFIG.DEFAULT_TIME).split(':').map(Number);
+  const start = parseD(s.next_date); start.setHours(h,m,0,0);
+  const end = new Date(start.getTime()+CONFIG.EVENT_MINUTES*60000);
+  return {start,end};
+}
+function isoLocal(d){
+  const off = -d.getTimezoneOffset(), sign = off>=0?'+':'-', a=Math.abs(off);
+  return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${sign}${pad(Math.floor(a/60))}:${pad(a%60)}`;
+}
+function eventText(s){
+  const subject = `${s.store}: ${s.next_step||'Follow up'}`;
+  const lines = [`Status: ${TRACKS[s.track]?.label} / ${s.stage}`];
+  if(s.rep) lines.push(`Rep: ${s.rep}`);
+  if(s.waiting_on) lines.push(`Waiting on: ${s.waiting_on}`);
+  if(s.target) lines.push(`Target launch: ${s.target}`);
+  const last = notesFor(s.id).find(n=>!n.note.startsWith('→'));
+  if(last) lines.push(`Last note (${last.date}): ${last.note}`);
+  return {subject, body: lines.join('\n')};
+}
+function outlookLink(s){
+  if(!s.next_date) return '#';
+  const {start,end} = eventTimes(s); const {subject,body} = eventText(s);
+  const p = {path:'/calendar/action/compose', rru:'addevent', subject, body, startdt:isoLocal(start), enddt:isoLocal(end)};
+  return `${CONFIG.OUTLOOK_HOST}/calendar/0/deeplink/compose?` + Object.entries(p).map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&');
+}
+function downloadICS(s){
+  const {start,end} = eventTimes(s); const {subject,body} = eventText(s);
+  const z = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const e = t => String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Drayton//Rollout Tracker//EN','BEGIN:VEVENT',
+    `UID:${s.id}-${s.next_date}@rollout-tracker`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(start)}`,`DTEND:${z(end)}`,
+    `SUMMARY:${e(subject)}`,`DESCRIPTION:${e(body)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download = `${s.store.replace(/[^\w\- ]+/g,'').trim()||'event'}.ics`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+
+/* ===================== WEEKLY UPDATE ===================== */
+function weeklyText(){
+  const live = state.stores.filter(s=>!isOn(s.archived));
+  const line = s => {
+    const out = [`* ${s.store}${s.rep?' - '+s.rep:''}`];
+    const subs = [];
+    const last = notesFor(s.id).find(n=>!n.note.startsWith('→'));
+    if(last) subs.push(last.note);
+    const nx = [s.next_step, s.next_date?shortD(s.next_date):''].filter(Boolean).join(' ');
+    if(nx) subs.push(`Next: ${nx}`);
+    if(s.waiting_on) subs.push(`Waiting on ${s.waiting_on}`);
+    if(s.target && !(last && last.note.toLowerCase().includes(s.target.toLowerCase()))) subs.push(`Target: ${s.target}`);
+    subs.forEach(x=>out.push(`   * ${x}`));
+    return out.join('\n');
+  };
+  let txt = `What is in process (${new Date().toLocaleDateString()}):\n`;
+  ['Lighting up','Committed','Demoed, on hold','Demo scheduled','Live'].forEach(st=>{
+    const g = live.filter(s=>s.track==='menu' && s.stage===st); if(!g.length) return;
+    txt += `\n${WEEKLY_HEADINGS[st]}\n\n${g.map(line).join('\n')}\n`;
+  });
+  ['uplift','hyperbi'].forEach(k=>{
+    const g = live.filter(s=>s.track===k && s.stage!=='Complete'); if(!g.length) return;
+    txt += `\n${TRACKS[k].label}:\n\n${g.map(s=>line(s).replace(/^\* /, `* [${s.stage}] `)).join('\n')}\n`;
+  });
+  return txt.trim();
+}
+function openWeekly(){ $('#wText').value = weeklyText(); $('#weekly').classList.add('on'); }
+async function copyWeekly(){
+  const t = $('#wText');
+  try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand('copy'); }
+  toast('Copied');
+}
+
+/* ===================== WIRING ===================== */
+$('#q').oninput = e=>{ state.q = e.target.value; state.view==='followups'?renderFollowups():renderBoard(); };
+$('#rep').onchange = e=>{ state.rep = e.target.value; render(); };
+$('#waitBtn').onclick = ()=>{ state.waitOnly = !state.waitOnly; render(); };
+$('#agenda').onclick = ()=>{ state.view='followups'; render(); };
+$('#addBtn').onclick = addStore; $('#fab').onclick = addStore;
+$('#closeBtn').onclick = closeDrawer; $('#scrim').onclick = closeDrawer;
+$('#weeklyBtn').onclick = openWeekly; $('#wClose').onclick = ()=>$('#weekly').classList.remove('on'); $('#copyBtn').onclick = copyWeekly;
+$('#authBtn').onclick = signIn;
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if($('#weekly').classList.contains('on')) $('#weekly').classList.remove('on'); else if(state.openId) closeDrawer(); }});
+let lastMobile = isMobile();
+addEventListener('resize', ()=>{ if(isMobile()!==lastMobile){ lastMobile=isMobile(); if(state.view==='board') renderBoard(); }});
+// pick up edits made directly in the sheet or on another device
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && !DEMO && !state.openId && !pendingWrites && Date.now()-state.lastLoad>60000) load();
+});
+
+if(DEMO) load();
+else {
+  // wait for Google's script, then try a silent sign-in
+  const start = Date.now();
+  (function waitG(){
+    if(window.google?.accounts?.oauth2) {
+      try{ const s=JSON.parse(sessionStorage.getItem('rt_tok')); if(s && Date.now()<s.e){ auth.token=s.t; auth.exp=s.e; } }catch(e){}
+      auth.token ? load() : showSignIn();
+    } else if(Date.now()-start<8000) setTimeout(waitG,150);
+    else showSignIn(new Error('Could not load Google sign-in'));
+  })();
+}
+</script>
+</body>
+</html>
